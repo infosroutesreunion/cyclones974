@@ -1,257 +1,632 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cyclones Réunion</title>
-<meta name="claude:search" content="Tableau de bord de suivi des cyclones et de la météo à La Réunion : vigilance, cyclone en cours avec carte schématique de l’océan Indien, météo du jour et de demain par secteur, mer, crues, volcan et alertes de Maurice, Rodrigues et Mayotte. Comparable à une page de suivi cyclonique ou à un bulletin météo local.">
-<style>
-:root{--bg:#f4f6f8;--fg:#14202b;--card:#fff;--muted:#5b6b7a;--bd:#dde3e9;--ac:#0b6e99;--bannerbg:var(--bg);
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--fg:#e8eef4;--card:#17222d;--muted:#9fb0bf;--bd:#26343f;--ac:#5cc3ee}}
-:root[data-theme="dark"]{--bg:#0f1720;--fg:#e8eef4;--card:#17222d;--muted:#9fb0bf;--bd:#26343f;--ac:#5cc3ee}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bannerbg);z-index:10}
-#banner{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;padding:12px 16px;display:none;font-weight:600}
-#banner small{display:block;font-weight:400;opacity:.92}
-main{max-width:720px;margin:0 auto;padding:16px}
-h1{font-size:1.4rem;margin:.2em 0}
-h2{font-size:1.05rem;margin:0 0 8px}
-.sub{color:var(--muted);margin:0 0 14px;font-size:.9rem}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0 0 12px}
-.big{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem}
-.dot{width:14px;height:14px;border-radius:50%;flex:none}
-.links a{display:block;padding:10px 0;border-bottom:1px solid var(--bd);color:var(--ac);text-decoration:none}
-.links a:last-child{border:0}
-.ladder{display:grid;gap:6px}
-.step{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;border:1px solid var(--bd)}
-.step.on{outline:3px solid var(--ac)}
-.step b{display:block}.step span{color:var(--muted);font-size:.88rem}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-button,.chip{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;cursor:pointer}
-button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
-label.ck{display:flex;gap:10px;padding:6px 0;align-items:center}
-input[type=checkbox]{width:20px;height:20px}
-textarea{width:100%;min-height:96px;font:inherit;border:1px solid var(--bd);border-radius:10px;padding:8px;background:var(--bg);color:var(--fg)}
-.tel a{color:var(--ac);font-weight:600;text-decoration:none}
-.note{font-size:.82rem;color:var(--muted)}
-#map{width:100%;height:auto;background:var(--bg);border:1px solid var(--bd);border-radius:12px;display:block}
-.gl{stroke:var(--bd);stroke-width:.5}.gt{fill:var(--muted);font-size:8px}.ld{fill:var(--bd);stroke:var(--muted);stroke-width:.5}.ring{fill:none;stroke:var(--ac);stroke-width:.8;stroke-dasharray:3 3}.isl{fill:var(--fg)}.il{fill:var(--fg);font-size:8px}
-.frm{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}.frm input{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);min-width:0}
-.lg{display:flex;flex-wrap:wrap;gap:8px;font-size:.78rem;color:var(--muted);margin-top:6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
-.tb{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}.tb td{padding:6px 4px;border-bottom:1px solid var(--bd)}.tb td:last-child{text-align:right;font-weight:600}
-.wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.wx>div{border:1px solid var(--bd);border-radius:12px;padding:10px}.wx h3{margin:0 0 4px;font-size:.95rem}.wx p{margin:.35em 0;font-size:.92rem}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700;background:var(--bd)}.lv{display:grid;gap:6px;font-size:.9rem;margin:8px 0}.lv div{display:flex;gap:8px;align-items:flex-start}.lv .dot{margin-top:5px}
-.tb.tl td:last-child{text-align:left;font-weight:400}.tb.tl td:first-child{font-weight:700;vertical-align:top}
-</style></head><body>
-<div id="banner" role="alert"></div>
-<main>
-<h1>🌀 Cyclones · La Réunion</h1>
-<p class="sub">Suivi, vigilance et préparation. Source de référence : Météo-France La Réunion (CMRS).</p>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cyclones Réunion — Tableau de bord</title>
+  <meta name="description" content="Tableau de bord de suivi des cyclones et de la météo à La Réunion : vigilance, carte du bassin, météo par secteur, mer, crues, volcan, kit de préparation et alertes régionales.">
+  <style>
+    :root {
+      --bg: #eef3f7;
+      --bg-grad: radial-gradient(1200px 600px at 85% -10%, rgba(14, 116, 144, 0.14), transparent 60%),
+                 radial-gradient(900px 500px at 10% 0%, rgba(245, 158, 11, 0.10), transparent 55%);
+      --fg: #0f1c28;
+      --card: rgba(255, 255, 255, 0.88);
+      --muted: #526475;
+      --bd: rgba(15, 28, 40, 0.11);
+      --ac: #0284c7;
+      --ac-soft: rgba(2, 132, 199, 0.12);
+      --bannerbg: var(--bg);
+      --shadow: 0 10px 30px -12px rgba(15, 28, 40, 0.12);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1219;
+        --bg-grad: radial-gradient(1100px 560px at 85% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+                   radial-gradient(900px 500px at 10% 0%, rgba(251, 191, 36, 0.08), transparent 55%);
+        --fg: #e6eef6;
+        --card: rgba(20, 31, 43, 0.88);
+        --muted: #94a7b8;
+        --bd: rgba(230, 238, 246, 0.12);
+        --ac: #38bdf8;
+        --ac-soft: rgba(56, 189, 248, 0.15);
+        --shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.55);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1219;
+      --bg-grad: radial-gradient(1100px 560px at 85% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+                 radial-gradient(900px 500px at 10% 0%, rgba(251, 191, 36, 0.08), transparent 55%);
+      --fg: #e6eef6;
+      --card: rgba(20, 31, 43, 0.88);
+      --muted: #94a7b8;
+      --bd: rgba(230, 238, 246, 0.12);
+      --ac: #38bdf8;
+      --ac-soft: rgba(56, 189, 248, 0.15);
+      --shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 68px); }
+    body {
+      margin: 0;
+      background: var(--bg-grad), var(--bg);
+      color: var(--fg);
+      font: 15.5px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: env(safe-area-inset-top, 0px);
+      background: var(--bannerbg);
+      z-index: 30;
+    }
+    #banner {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 25;
+      padding: 11px 16px;
+      display: none;
+      font-weight: 700;
+      box-shadow: 0 4px 18px rgba(0,0,0,.12);
+    }
+    #banner small { display: block; font-weight: 500; opacity: .92; margin-top: 2px; }
 
-<section class="card" id="status">
-<h2>Situation actuelle</h2>
-<div class="big"><span class="dot" id="sdot"></span><span id="stitle"></span></div>
-<p id="stext" style="margin:.5em 0 0"></p>
-<p class="note" id="sdate"></p>
-</section>
+    .topbar {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--bd);
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.15rem; margin: 0; letter-spacing: -0.01em; }
+    .brand span { font-size: .78rem; color: var(--muted); display: block; }
+    .nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: .86rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: .15s ease;
+    }
+    .nav a:hover, .nav a.active {
+      color: var(--fg);
+      background: var(--ac-soft);
+      border-color: color-mix(in srgb, var(--ac) 35%, transparent);
+    }
 
-<section class="card">
-<h2>📍 Météo par secteur</h2>
-<div class="chips" id="secChips"></div>
-<p class="note" id="secPl" style="margin:8px 0 4px"></p>
-<div class="wx"><div><h3>Aujourd’hui</h3><p id="secT"></p></div><div><h3>Demain</h3><p id="secD"></p></div></div>
-<p class="note" style="margin:8px 0 0">Source : bulletin Météo-France La Réunion du 23/12/2026, 04 h locale. Lecture par secteur : le bulletin ne donne pas de prévision ville par ville.</p>
-</section>
+    main { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .lbl { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
+    .kpi .val { font-size: 1.25rem; font-weight: 800; margin-top: 4px; display: flex; align-items: center; gap: 8px; }
+    .kpi .subk { font-size: .82rem; color: var(--muted); margin-top: 3px; }
 
-<section class="card">
-<h2>🏖️ Mer et plages</h2>
-<div class="wx">
-<div><h3>Aujourd’hui · mercredi 23</h3>
-<p>Mer agitée, surtout sous l’effet du vent de Nord, avec une houle de Sud-Sud-Ouest de 1 à 1,5 m. En fin de journée, une petite houle de Nord-Ouest d’environ 1,5 m arrive.</p>
-<p>Rafales de 50 à 60 km/h, localement 70 km/h, entre la Pointe des Aigrettes et la Pointe au Sel.</p></div>
-<div><h3>Demain · jeudi 24</h3>
-<p>Mer peu agitée à agitée.</p>
-<p>Rafales de 40 à 50 km/h entre La Possession et le Cap Lahoussaye à l’Ouest, et du côté de la route des Laves à l’Est.</p>
-<p>Vendredi 25 : mer peu agitée, vent qui mollit.</p></div>
-</div>
-<p class="note" style="margin:8px 0 0">Seule vigilance météo en cours : fortes pluies et orages (Nord et Est). Source : Météo-France La Réunion, bulletin du 23/12/2026, 04 h locale.</p>
-</section>
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    h2 { font-size: 1.08rem; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; flex: none; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: var(--ac-soft); color: var(--fg); }
+    .note { font-size: .82rem; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    button, .chip {
+      font: inherit;
+      font-size: .88rem;
+      font-weight: 600;
+      border: 1px solid var(--bd);
+      background: var(--card);
+      color: var(--fg);
+      border-radius: 999px;
+      padding: 7px 13px;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    button:hover { border-color: var(--ac); }
+    button.pri { background: var(--ac); color: #fff; border-color: var(--ac); }
+    .wx { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
+    .wx > div { border: 1px solid var(--bd); border-radius: 14px; padding: 12px; background: color-mix(in srgb, var(--bg) 55%, transparent); }
+    .wx h3 { margin: 0 0 6px; font-size: .95rem; }
+    .wx p { margin: .35em 0; font-size: .92rem; }
+    .lv { display: grid; gap: 7px; font-size: .9rem; margin: 10px 0; }
+    .lv div { display: flex; gap: 9px; align-items: flex-start; }
+    .lv .dot { margin-top: 6px; }
+    .tb { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8px 0; }
+    .tb td { padding: 8px 6px; border-bottom: 1px solid var(--bd); vertical-align: top; }
+    .tb tr:last-child td { border-bottom: 0; }
+    .tb td:first-child { font-weight: 700; width: 150px; }
 
-<section class="card">
-<h2>🌊 Vigilance crues</h2>
-<span class="pill" style="background:#f5c400;color:#222">Jaune · rivières du nord-est</span>
-<p style="margin:.5em 0">Après les fortes pluies de la nuit du 22 au 23 décembre, les rivières du nord-est (Sainte-Suzanne, Saint-Jean et Roches) sont en vigilance jaune : risque de crue génératrice de débordements. Je n’ai pas pu lire le niveau des autres secteurs.</p>
-<p style="margin:.4em 0"><b>Consignes de la gendarmerie :</b> ne franchissez pas, à pied ou en voiture, les ravines et rivières en crue ou qui peuvent l’être soudainement, ni les radiers submergés. Ne vous engagez pas sur une route immergée, même partiellement.</p>
-<div class="lv">
-<div><span class="dot" style="background:#2e9e5b"></span><span><b>Vert</b> : pas de risque de crue génératrice de débordements.</span></div>
-<div><span class="dot" style="background:#f5c400"></span><span><b>Jaune</b> : risque de débordements et de dommages localisés.</span></div>
-<div><span class="dot" style="background:#f08a00"></span><span><b>Orange</b> : débordements importants, impact sur la vie collective.</span></div>
-<div><span class="dot" style="background:#d62828"></span><span><b>Rouge</b> : crue majeure, menace directe et généralisée.</span></div>
-</div>
-<p style="margin:.4em 0"><b>Comment ça marche depuis le 2 novembre 2026 :</b> bulletins publiés deux fois par jour, à 10 h et 16 h, toute l’année, avec des prévisions pour les 24 h suivantes. La vigilance peut maintenant être déclenchée avant que les cours d’eau réagissent, grâce aux prévisions de pluie de Météo-France.</p>
-<p style="margin:.4em 0"><b>Secteurs regroupés :</b> ravines du nord (Butor, Patates à Durand, Chaudron), rivières du nord-est (Sainte-Suzanne, Saint-Jean, Roches), ravines et rivière du sud (d’Abord, Cabris, Blanche), ravines de l’ouest (Bernica, Saint-Gilles, Trois Bassins).</p>
-<p class="note" style="margin:0">Stations suivies : Nord 7 (Saint-Denis, Butor, Durand, Pluies, Sainte-Suzanne), Est 11 (Saint-Jean, Mât, Bras Panon, Roches, Marsouins), Sud 7 (Langevin, Remparts, d’Abord, Blanche, Cabris), Ouest 5 (Saint-Gilles, Bernica, Saint-Paul, Galets). Sources : Vigicrues Réunion (DEAL Réunion) ; Imaz Press, 23/12/2026 à 10 h 38.</p>
-</section>
+    .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; }
+    .step { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--bd); cursor: pointer; background: color-mix(in srgb, var(--bg) 45%, transparent); }
+    .step.on { outline: 2.5px solid var(--ac); background: var(--ac-soft); }
+    .step b { display: block; font-size: .92rem; }
+    .step span { color: var(--muted); font-size: .84rem; }
 
-<section class="card">
-<h2>🌋 Piton de la Fournaise</h2>
-<span class="pill">Niveau d’alerte : Vigilance (depuis le 26 octobre)</span>
-<p style="margin:.5em 0">Pas d’éruption en cours. Le bilan de novembre note une hausse de la sismicité profonde, une inflation du sommet et 128 éboulements : la mise en pression du système magmatique se poursuit. Un séisme de magnitude 3,8 a été ressenti dans la nuit du 14 au 15 décembre.</p>
-<p style="margin:.4em 0"><b>Repères 2026 :</b> éruptions les 18-20 janvier et le 13 février, alerte 2-2 du 12 mars au 5 mai, vigilance depuis le 7 mai (avec une alerte 1 du 24 au 26 octobre).</p>
-<p class="note" style="margin:0">Source : OVPF-IPGP, bulletin mensuel de novembre 2026 (publié le 2 décembre) ; presse mauricienne pour le séisme. Je n’ai pas pu lire le bulletin quotidien du jour.</p>
-</section>
+    .map-wrap { position: relative; }
+    #map { width: 100%; height: auto; background: color-mix(in srgb, var(--bg) 75%, transparent); border: 1px solid var(--bd); border-radius: 14px; display: block; }
+    .gl { stroke: var(--bd); stroke-width: .6; }
+    .gt { fill: var(--muted); font-size: 8px; }
+    .ld { fill: color-mix(in srgb, var(--muted) 26%, transparent); stroke: var(--muted); stroke-width: .5; }
+    .ring { fill: none; stroke: var(--ac); stroke-width: .85; stroke-dasharray: 3 3; opacity: .75; }
+    .isl { fill: var(--fg); }
+    .il { fill: var(--fg); font-size: 8.5px; }
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      background: #0b1219;
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: .8rem;
+      box-shadow: 0 10px 24px rgba(0,0,0,.35);
+      display: none;
+      max-width: 240px;
+    }
+    .lg { display: flex; flex-wrap: wrap; gap: 10px; font-size: .8rem; color: var(--muted); margin-top: 8px; }
+    .lg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+    .frm { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+    .frm input, .conv input { font: inherit; padding: 8px 10px; border: 1px solid var(--bd); border-radius: 10px; background: var(--bg); color: var(--fg); min-width: 0; }
+    label.ck { display: flex; gap: 10px; padding: 7px 0; align-items: center; cursor: pointer; }
+    input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ac); flex: none; }
+    .prog { height: 8px; border-radius: 999px; background: var(--bd); overflow: hidden; margin: 8px 0 12px; }
+    .prog > i { display: block; height: 100%; background: var(--ac); transition: width .2s ease; }
+    .tel a, .links a { color: var(--ac); font-weight: 600; text-decoration: none; }
+    .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+    .links a { padding: 10px 12px; border: 1px solid var(--bd); border-radius: 12px; background: color-mix(in srgb, var(--bg) 45%, transparent); }
+    .conv { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .checked-txt { text-decoration: line-through; opacity: .6; }
+  </style>
+</head>
+<body>
+  <div id="banner" role="alert"></div>
+  <div id="tooltip" class="tooltip"></div>
 
-<section class="card" id="sys">
-<h2>Activité cyclonique</h2>
-<div class="big"><span class="dot" style="background:#2e9e5b"></span>Aucun système en cours</div>
-<p style="margin:.5em 0">Mtotec n’indique aucun système tropical dans le bassin (avis du 23/12/2026, 07 h 51 UTC). Bertrand, premier cyclone de la saison, est terminé : suivi depuis le 3 décembre, devenu cyclone tropical intense le 7, il est passé à 400-450 km à l’est de Rodrigues les 14 et 15 décembre, puis s’est affaibli. L’avertissement de classe 1 à Rodrigues a été levé le 15 à 10 h 10 et la menace a été jugée écartée pour les îles. Le 18, Météo-France le disait en train de s’éteindre.</p>
-<p style="margin:.4em 0"><b>Prochaines semaines (tendance Météo-France du 21 décembre au 17 janvier) :</b> activité cyclonique proche de zéro jusqu’à la fin de l’année. À partir du changement d’année, le signal pourrait s’amplifier dans le centre du bassin : une tempête tropicale pourrait se former vers la mi-janvier au nord et nord-est des Mascareignes, avec une probabilité plus faible dans le canal du Mozambique.</p>
-<p class="note" style="margin:0">Sources : Mtotec.com ; Météo-France La Réunion ; presse mauricienne (Rodrigues).</p>
-</section>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div>
+          <h1>🌀 Cyclones · La Réunion</h1>
+          <span>Référence : Météo-France (CMRS) · Relevé 23/12/2026</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Navigation">
+        <a href="#sec-meteo" class="active">Météo</a>
+        <a href="#sec-carte">Carte</a>
+        <a href="#sec-vigilances">Vigilances</a>
+        <a href="#sec-saison">Saison</a>
+        <a href="#sec-kit">Kit &amp; liens</a>
+      </nav>
+      <button id="themeBtn" type="button" title="Basculer thème">🌓 Thème</button>
+    </div>
+  </header>
 
-<section class="card">
-<h2>🗺️ Carte du bassin</h2>
-<svg id="map" viewBox="0 0 560 350" role="img" aria-label="Carte schématique du sud-ouest de l’océan Indien"></svg>
-<div class="lg"><span><i style="background:#8a97a3"></i>Dépression</span><span><i style="background:#e0b400"></i>Tempête</span><span><i style="background:#f08a00"></i>Cyclone</span><span><i style="background:#d62828"></i>Intense</span><span><i style="background:#7b2cbf"></i>Très intense</span></div>
-<p id="minfo" style="margin:8px 0 0"></p>
-<p class="note">Carte schématique (anneaux à 300, 600 et 1 000 km de La Réunion), sans fond de carte en direct. Ajoutez la position lue dans le bulletin du CMRS (ex. 13.4 S / 52.1 E).</p>
-<div class="frm"><input id="fn" placeholder="Nom (ex. Agueda)"><input id="fk" type="number" inputmode="decimal" placeholder="Vent moyen (nœuds)"><input id="fa" type="number" step="any" inputmode="decimal" placeholder="Latitude (°S)"><input id="fo" type="number" step="any" inputmode="decimal" placeholder="Longitude (°E)"></div>
-<label class="ck"><input type="checkbox" id="ff"><span>Point de prévision (pas une position observée)</span></label>
-<div class="chips"><button class="pri" id="fadd">Ajouter le point</button><button id="fclr">Effacer mes points</button></div>
-</section>
+  <main>
+    <section class="kpi-grid" aria-label="Indicateurs clés">
+      <div class="kpi">
+        <div class="lbl">Vigilance active</div>
+        <div class="val"><span class="dot" id="sdot"></span><span id="stitle">—</span></div>
+        <div class="subk" id="sdate"></div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Activité cyclonique</div>
+        <div class="val"><span class="dot" style="background:#2e9e5b"></span>Aucun système</div>
+        <div class="subk">Bertrand terminé (avis Mtotec 23/12)</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Piton de la Fournaise</div>
+        <div class="val">Vigilance</div>
+        <div class="subk">OVPF-IPGP · Pas d'éruption</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Crues (Nord-Est)</div>
+        <div class="val"><span class="dot" style="background:#f5c400"></span>Jaune</div>
+        <div class="subk">Sainte-Suzanne, St-Jean, Roches</div>
+      </div>
+    </section>
 
-<section class="card">
-<h2>🌍 Alertes régionales</h2>
-<table class="tb tl">
-<tr><td>La Réunion</td><td>Vigilance jaune fortes pluies et orages (Nord et Est, jusqu’à 16 h). Aucune alerte cyclonique.</td></tr>
-<tr><td>Rodrigues</td><td>Aucun avertissement cyclonique depuis le 15 décembre à 10 h 10 : Bertrand s’est éloigné.</td></tr>
-<tr><td>Maurice</td><td>Aucun avertissement cyclonique, aucun système actif dans le bassin.</td></tr>
-<tr><td>Mayotte</td><td>Aucune alerte cyclonique. Veille sismo-volcanique : 338 séismes en novembre, dans la crise amorcée en 2018.</td></tr>
-</table>
-<p class="note" style="margin:0">Sources : Météo-France La Réunion, Mtotec, presse mauricienne (Vacoas relayé par Le Mauricien et allAfrica). Je n’ai pas pu lire les vigilances du jour de Maurice ni de Mayotte.</p>
-</section>
+    <section class="card" id="status">
+      <h2>Situation actuelle <span class="pill">Relevé statique</span></h2>
+      <p id="stext" style="margin:0"></p>
+    </section>
 
-<section class="card">
-<h2>Échelle d’alerte à La Réunion</h2>
-<div class="ladder" id="ladder"></div>
-<p class="note" style="margin-top:8px">Touchez un niveau pour prévisualiser le bandeau d’alerte.</p>
-<div class="chips" id="sim" style="margin-top:6px"></div>
-</section>
+    <section class="card" id="sec-meteo">
+      <h2>📍 Météo par secteur</h2>
+      <div class="chips" id="secChips"></div>
+      <p class="note" id="secPl" style="margin:10px 0 4px"></p>
+      <div class="wx">
+        <div><h3>Aujourd’hui</h3><p id="secT"></p></div>
+        <div><h3>Demain</h3><p id="secD"></p></div>
+      </div>
+      <p class="note" style="margin:10px 0 0">Source : bulletin Météo-France La Réunion du 23/12/2026, 04 h locale. Lecture par secteur (pas de prévision ville par ville).</p>
+    </section>
 
-<section class="card">
-<h2>Saison 2026-2027</h2>
-<p style="margin:0 0 6px">El Niño installé : activité attendue <b>inférieure à la normale</b> dans le bassin (prévision CMRS, nov. 2026). Les Mascareignes restent exposées : Belal (2024) a frappé en contexte El Niño. Maurice annonce 5 à 7 tempêtes ou cyclones possibles.</p>
-<p class="note" style="margin:0">Déjà 3 systèmes au stade de tempête tropicale ou plus : <b>Agueda</b> (fin octobre), la tempête modérée n°2 (début novembre) et <b>Bertrand</b> (cyclone, décembre). Un système est baptisé à partir de 62 km/h de vent moyen (tempête tropicale). Saison : de novembre à avril.</p>
-<p class="note" style="margin:8px 0 0">Pour les fêtes : temps chaud et humide, alizé faible orienté nord-est à nord, averses parfois orageuses sur le relief, après un mois de décembre déficitaire en pluie dans une année exceptionnellement sèche (Météo-France, tendance du 21 décembre).</p>
-</section>
+    <section class="card">
+      <h2>🏖️ Mer et plages</h2>
+      <div class="wx">
+        <div>
+          <h3>Aujourd’hui · mercredi 23</h3>
+          <p>Mer agitée, surtout sous l’effet du vent de Nord, avec une houle de Sud-Sud-Ouest de 1 à 1,5 m. En fin de journée, une petite houle de Nord-Ouest d’environ 1,5 m arrive.</p>
+          <p>Rafales de 50 à 60 km/h, localement 70 km/h, entre la Pointe des Aigrettes et la Pointe au Sel.</p>
+        </div>
+        <div>
+          <h3>Demain · jeudi 24</h3>
+          <p>Mer peu agitée à agitée.</p>
+          <p>Rafales de 40 à 50 km/h entre La Possession et le Cap Lahoussaye à l’Ouest, et du côté de la route des Laves à l’Est.</p>
+          <p>Vendredi 25 : mer peu agitée, vent qui mollit.</p>
+        </div>
+      </div>
+      <p class="note" style="margin:10px 0 0">Seule vigilance météo en cours : fortes pluies et orages (Nord et Est). Source : Météo-France La Réunion, 23/12/2026, 04 h locale.</p>
+    </section>
 
-<section class="card">
-<h2>📜 Historique de la saison 2026-2027</h2>
-<table class="tb tl">
-<tr><td>Agueda</td><td>Formée le 20 octobre, plus de 3 semaines avant la date médiane (15 novembre). Tempête tropicale.</td></tr>
-<tr><td>Système n°02</td><td>3 au 11 novembre, du nord-est de Madagascar au canal du Mozambique. Reclassé a posteriori en tempête tropicale modérée (7 novembre).</td></tr>
-<tr><td>Système n°03</td><td>21 au 26 novembre, à l’est du bassin. Brièvement dépression tropicale (24 novembre).</td></tr>
-<tr><td>Bertrand</td><td>Nommé le 3 décembre. Cyclone tropical intense le 7 (pression la plus basse relevée : 936 hPa), brièvement rétrogradé puis de nouveau intense, passé à l’est de Rodrigues les 14-15 décembre. Affaibli en forte tempête tropicale, en train de s’éteindre le 18.</td></tr>
-</table>
-<p class="note" style="margin:0">Source : Météo-France La Réunion (tendance mensuelle du 27 novembre, bulletins de décembre), Mtotec.com.</p>
-</section>
+    <section class="card" id="sec-carte">
+      <h2>🗺️ Carte du bassin &amp; suivi <span class="pill" id="distBadge">—</span></h2>
+      <div class="map-wrap">
+        <svg id="map" viewBox="0 0 560 350" role="img" aria-label="Carte schématique du sud-ouest de l’océan Indien"></svg>
+      </div>
+      <div class="lg">
+        <span><i style="background:#8a97a3"></i>Dépression (&lt;34 kt)</span>
+        <span><i style="background:#e0b400"></i>Tempête (34–63 kt)</span>
+        <span><i style="background:#f08a00"></i>Cyclone (64–89 kt)</span>
+        <span><i style="background:#d62828"></i>Intense (90–115 kt)</span>
+        <span><i style="background:#7b2cbf"></i>Très intense (≥116 kt)</span>
+      </div>
+      <p id="minfo" style="margin:10px 0 0;font-weight:600"></p>
+      <p class="note">Carte schématique (anneaux 300, 600 et 1 000 km de La Réunion). Survolez un point pour voir la distance. Ajoutez un point observé ou prévu depuis un bulletin CMRS :</p>
+      <div class="frm">
+        <input id="fn" placeholder="Nom (ex. Agueda)">
+        <input id="fk" type="number" inputmode="decimal" placeholder="Vent moyen (nœuds)">
+        <input id="fa" type="number" step="any" inputmode="decimal" placeholder="Latitude (°S)">
+        <input id="fo" type="number" step="any" inputmode="decimal" placeholder="Longitude (°E)">
+      </div>
+      <label class="ck"><input type="checkbox" id="ff"><span>Point de prévision (pas une position observée)</span></label>
+      <div class="chips">
+        <button class="pri" id="fadd" type="button">Ajouter le point</button>
+        <button id="fexp" type="button">Copier JSON trace</button>
+        <button id="fclr" type="button">Effacer mes points</button>
+      </div>
+      <div class="conv" style="margin-top:12px">
+        <span class="note"><b>Convertisseur vent :</b></span>
+        <input id="ktIn" type="number" step="any" placeholder="Nœuds (kt)" style="width:130px">
+        <span class="note" id="ktOut">→ 0 km/h</span>
+      </div>
+    </section>
 
-<section class="card tel">
-<h2>📞 Numéros utiles</h2>
-<p style="margin:0">Samu <a href="tel:15">15</a> · Pompiers <a href="tel:18">18</a> · Police/Gendarmerie <a href="tel:17">17</a><br>
-Météo-France : prévisions <a href="tel:0892680000">08 92 68 00 00</a> · point cyclone <a href="tel:0897650101">08 97 65 01 01</a></p>
-<p class="note">Numéros relevés sur le site vigilance de Météo-France ; vérifiez-les sur meteofrance.re.</p>
-</section>
+    <div class="grid-2" id="sec-vigilances">
+      <section class="card">
+        <h2>🌊 Vigilance crues</h2>
+        <span class="pill" style="background:#f5c400;color:#222">Jaune · rivières du nord-est</span>
+        <p style="margin:.6em 0">Après les fortes pluies de la nuit du 22 au 23 décembre, les rivières du nord-est (Sainte-Suzanne, Saint-Jean et Roches) sont en vigilance jaune : risque de crue génératrice de débordements.</p>
+        <p style="margin:.4em 0"><b>Consignes :</b> ne franchissez jamais ravines, rivières en crue ou radiers submergés, à pied ou en voiture.</p>
+        <div class="lv">
+          <div><span class="dot" style="background:#2e9e5b"></span><span><b>Vert</b> : pas de risque de crue génératrice de débordements.</span></div>
+          <div><span class="dot" style="background:#f5c400"></span><span><b>Jaune</b> : débordements et dommages localisés possibles.</span></div>
+          <div><span class="dot" style="background:#f08a00"></span><span><b>Orange</b> : débordements importants, impact collectif.</span></div>
+          <div><span class="dot" style="background:#d62828"></span><span><b>Rouge</b> : crue majeure, menace directe.</span></div>
+        </div>
+        <p class="note">Depuis le 2 nov. 2026 : bulletins à 10 h et 16 h (prévision 24 h). Secteurs : Nord, Nord-Est, Sud, Ouest. Sources : Vigicrues Réunion, Imaz Press (23/12/2026).</p>
+      </section>
 
-<p class="note"><b>Sources :</b> Mtotec.com (avis cyclonique), Météo-France La Réunion / CMRS (vigilance, prévisions), Vigicrues Réunion (DEAL), OMM (prévisions saisonnières).</p>
-<p class="note">Cette page n’affiche pas de données en temps réel : les informations sont celles relevées le 23 décembre 2026. En cas de doute, la vigilance officielle de Météo-France prime toujours.</p>
-</main>
+      <section class="card">
+        <h2>🌋 Piton de la Fournaise</h2>
+        <span class="pill">Vigilance (depuis le 26 octobre)</span>
+        <p style="margin:.6em 0">Pas d’éruption en cours. Hausse de la sismicité profonde, inflation du sommet et 128 éboulements en novembre ; séisme de magnitude 3,8 ressenti dans la nuit du 14 au 15 décembre.</p>
+        <p style="margin:.4em 0"><b>Repères 2026 :</b> éruptions les 18-20 janv. et 13 fév., alerte 2-2 du 12 mars au 5 mai, vigilance depuis le 7 mai (alerte 1 du 24 au 26 oct.).</p>
+        <p class="note">Source : OVPF-IPGP (bulletin mensuel de novembre 2026).</p>
+        <hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
+        <h2 style="margin-bottom:6px">🌍 Alertes régionales</h2>
+        <table class="tb">
+          <tr><td>La Réunion</td><td>Vigilance jaune fortes pluies et orages (Nord et Est, jusqu’à 16 h).</td></tr>
+          <tr><td>Rodrigues</td><td>Aucun avertissement cyclonique depuis le 15 déc. (Bertrand éloigné).</td></tr>
+          <tr><td>Maurice</td><td>Aucun avertissement cyclonique, aucun système actif.</td></tr>
+          <tr><td>Mayotte</td><td>Pas d’alerte cyclonique. Veille sismo-volcanique (338 séismes en nov.).</td></tr>
+        </table>
+      </section>
+    </div>
 
-<script>
-// ===== À METTRE À JOUR : niveau relevé sur vigilance.meteofrance.fr =====
-var STATUS={level:"pluie",updated:"23 décembre 2026",text:"Aucun phénomène cyclonique en cours : Bertrand est terminé."};
-// ========================================================================
-var L={
-none:{n:"Pas de vigilance cyclonique",c:"#2e9e5b",t:"#fff",d:"Aucun phénomène cyclonique ne menace l’île.",b:null},
-jaune:{n:"Pré-alerte (jaune)",c:"#f5c400",t:"#222",d:"Un système évolue dans la zone et peut menacer l’île dans 24 à 72 h. Restez informé.",b:"Pré-alerte cyclonique : une menace est possible sous 24 à 72 h"},
-orange:{n:"Alerte orange",c:"#f08a00",t:"#222",d:"Danger dans les 24 heures. Préparez-vous : réserves, évacuation éventuelle.",b:"ALERTE ORANGE cyclonique : danger dans les 24 h"},
-rouge:{n:"Alerte rouge",c:"#d62828",t:"#fff",d:"Impact en cours ou imminent. Restez à l’abri, ne sortez pas.",b:"ALERTE ROUGE cyclonique : restez à l’abri"},
-violette:{n:"Alerte violette",c:"#7b2cbf",t:"#fff",d:"Cyclone majeur, vents de plus de 200 km/h. Danger imminent, confinement strict.",b:"ALERTE VIOLETTE : cyclone majeur, confinement strict"},
-sauvegarde:{n:"Phase de sauvegarde",c:"#555d66",t:"#fff",d:"La menace s’éloigne mais des dangers subsistent. Attendez la levée de l’alerte pour sortir.",b:"Phase de sauvegarde : attendez la levée de l’alerte"},
-pluie:{n:"Vigilance jaune fortes pluies et orages",c:"#f5c400",t:"#222",d:"Fortes averses parfois orageuses sur le Nord et l’Est, cumuls significatifs sur les hauteurs. Prudence près des ravines, des rivières et des radiers.",b:"Vigilance jaune fortes pluies et orages : Nord et Est jusqu’à 16 h"}
-};
-var ORDER=["none","jaune","orange","rouge","violette","sauvegarde"];
-var cur=STATUS.level;
-function $(i){return document.getElementById(i)}
-function render(lv){
- var o=L[lv],b=$("banner"),r=document.documentElement;
- if(o.b){b.style.display="block";b.style.background=o.c;b.style.color=o.t;
-  b.innerHTML="";var s=document.createElement("span");s.textContent="⚠️ "+o.b;b.appendChild(s);
-  var sm=document.createElement("small");sm.textContent=(lv===STATUS.level?"Relevé le "+STATUS.updated:"Prévisualisation (simulation)")+" · Détails sur vigilance.meteofrance.fr";b.appendChild(sm);
-  r.style.setProperty("--bannerbg",o.c);}
- else{b.style.display="none";r.style.setProperty("--bannerbg","var(--bg)");}
- $("sdot").style.background=o.c;$("stitle").textContent=o.n;
- $("stext").textContent=lv===STATUS.level?STATUS.text+" "+o.d:o.d;
- $("sdate").textContent=lv===STATUS.level?"Relevé le "+STATUS.updated:"Simulation : ce n’est pas la situation réelle.";
- var ch=document.querySelectorAll(".step");for(var i=0;i<ch.length;i++)ch[i].classList.toggle("on",ch[i].dataset.l===lv);
-}
-var lad=$("ladder");
-ORDER.forEach(function(k){var o=L[k],d=document.createElement("div");d.className="step";d.dataset.l=k;d.style.cursor="pointer";
- d.innerHTML='<span class="dot" style="background:'+o.c+';margin-top:6px"></span><div><b></b><span></span></div>';
- d.querySelector("b").textContent=o.n;d.querySelector("span:last-child").textContent=o.d;
- d.onclick=function(){cur=k;render(k)};lad.appendChild(d)});
-var rs=document.createElement("button");rs.textContent="Revenir à la situation relevée";rs.onclick=function(){cur=STATUS.level;render(cur)};$("sim").appendChild(rs);
+    <section class="card" id="sys">
+      <h2>Activité cyclonique &amp; tendance</h2>
+      <div style="display:flex;align-items:center;gap:10px;font-weight:700"><span class="dot" style="background:#2e9e5b"></span>Aucun système en cours</div>
+      <p style="margin:.6em 0">Mtotec n’indique aucun système tropical dans le bassin (23/12/2026, 07 h 51 UTC). <b>Bertrand</b> est terminé : suivi dès le 3 déc., intense le 7, passé à 400–450 km à l’est de Rodrigues les 14–15 déc., en voie d’extinction le 18.</p>
+      <p style="margin:.4em 0"><b>Tendance Météo-France (21 déc. – 17 janv.) :</b> activité proche de zéro jusqu’à fin décembre, signal possiblement plus marqué vers la mi-janvier au nord/nord-est des Mascareignes.</p>
+    </section>
 
-// ===== CARTE : système suivi (à mettre à jour depuis les bulletins CMRS) =====
-var TRACK=[{n:"Bertrand",lat:5.6,lon:87.9,kt:81,f:0},{n:"Bertrand",lat:5.2,lon:86.1,kt:59,f:0},{n:"Bertrand",lat:4.5,lon:83.5,kt:90,f:0},{n:"Bertrand",lat:5.1,lon:83.3,kt:100,f:0},{n:"Bertrand",lat:7.1,lon:80.2,kt:90,f:0},{n:"Bertrand",lat:15.3,lon:67.9,kt:90,f:0},{n:"Bertrand",lat:17.2,lon:67.5,kt:90,f:0},{n:"Bertrand",lat:19,lon:67.5,kt:70,f:0},{n:"Bertrand",lat:21.3,lon:68,kt:55,f:0}]; // 04/12 10h, 05/12 10h (heure locale), 07/12 00h et 12h UTC, vers le 9/12 (stade intense, tracé simplifié), 14/12 04h et 16h (Maurice), 15/12 00h UTC, 16/12 03h UTC (forte tempête tropicale)
-// ============================================================================
-var K2="cyc-track",mine=[];
-try{mine=JSON.parse(localStorage.getItem(K2)||"[]")}catch(e){mine=[]}
-function px(o){return (o-34)*10}function py(a){return (a-1)*10}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
-function cat(k){return k<34?["Dépression","#8a97a3"]:k<64?["Tempête tropicale","#e0b400"]:k<90?["Cyclone tropical","#f08a00"]:k<116?["Cyclone intense","#d62828"]:["Cyclone très intense","#7b2cbf"]}
-function km(a,b,c,d){var r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 12742*Math.asin(Math.sqrt(h))}
-function poly(a){return a.map(function(p){return px(p[0])+","+py(p[1])}).join(" ")}
-var MAD=[[49.3,12],[50.4,15.5],[49.5,17.5],[49.2,19.5],[48.4,22.5],[47,25],[45.2,25.6],[44,24.5],[43.5,22],[44.2,19.5],[44,17],[46.5,15.8],[47.5,14]];
-var AFR=[[34,1],[41.5,1],[40.9,2.3],[39.7,4],[39.3,8],[39.6,10.5],[40.5,11],[40.6,14],[40.3,15.8],[37.5,17.8],[35,19.8],[35.5,23],[33.5,25],[32.9,26.5],[34,26.5]];
-var ISL=[["La Réunion",55.5,21.1,3.5],["Maurice",57.55,20.2,2.5],["Rodrigues",63.4,19.7,2],["Mayotte",45.2,12.8,2],["Seychelles",55.5,4.7,2],["Diego Garcia",72.4,7.3,2]];
-function drawMap(){
- var P=TRACK.concat(mine),s="",g,i;
- for(g=40;g<=90;g+=10)s+='<line class="gl" x1="'+px(g)+'" y1="0" x2="'+px(g)+'" y2="350"/><text class="gt" x="'+(px(g)+2)+'" y="344">'+g+'°E</text>';
- for(g=10;g<=30;g+=10)s+='<line class="gl" x1="0" y1="'+py(g)+'" x2="560" y2="'+py(g)+'"/><text class="gt" x="2" y="'+(py(g)-2)+'">'+g+'°S</text>';
- s+='<polygon class="ld" points="'+poly(MAD)+'"/><polygon class="ld" points="'+poly(AFR)+'"/>';
- [300,600,1000].forEach(function(r){var ry=r/111*10;s+='<ellipse class="ring" cx="'+px(55.5)+'" cy="'+py(21.1)+'" rx="'+(ry/.933).toFixed(1)+'" ry="'+ry.toFixed(1)+'"/><text class="gt" x="'+(px(55.5)+2)+'" y="'+(py(21.1)+ry+8).toFixed(1)+'">'+r+' km</text>'});
- ISL.forEach(function(o){s+='<circle class="isl" cx="'+px(o[1])+'" cy="'+py(o[2])+'" r="'+o[3]+'"/>';if(o[0]==="La Réunion"||o[0]==="Maurice"||o[0]==="Mayotte")s+='<text class="il" x="'+(px(o[1])+5)+'" y="'+(py(o[2])+(o[0]==="Maurice"?-4:10))+'">'+o[0]+'</text>'});
- var real=P.filter(function(p){return !p.f}),fc=P.filter(function(p){return p.f});
- if(real.length>1)s+='<polyline fill="none" stroke="var(--fg)" stroke-width="1.5" points="'+poly(real.map(function(p){return [p.lon,p.lat]}))+'"/>';
- var fl=(real.length?[real[real.length-1]]:[]).concat(fc);
- if(fl.length>1)s+='<polyline fill="none" stroke="var(--fg)" stroke-width="1.5" stroke-dasharray="4 3" points="'+poly(fl.map(function(p){return [p.lon,p.lat]}))+'"/>';
- P.forEach(function(p){s+='<circle cx="'+px(p.lon)+'" cy="'+py(p.lat)+'" r="'+(p.f?4:5.5)+'" fill="'+(p.f?"none":cat(p.kt)[1])+'" stroke="'+cat(p.kt)[1]+'" stroke-width="2"/>'});
- if(real.length){var l=real[real.length-1];if(l.n)s+='<text class="il" x="'+(px(l.lon)+8)+'" y="'+(py(l.lat)-6)+'" font-weight="700">'+esc(l.n)+'</text>'}
- $("map").innerHTML=s;
- var m=$("minfo");
- if(real.length){var q=real[real.length-1],c=cat(q.kt);m.textContent="Aucun système actif. Dernière position de "+(q.n||"système")+" (16/12) : "+c[0]+", "+q.kt+" nœuds, à "+Math.round(km(q.lat,q.lon,21.1,55.5)).toLocaleString("fr-FR")+" km de La Réunion."}
- else m.textContent="Aucun système suivi pour l’instant.";
-}
-$("fadd").onclick=function(){
- var a=parseFloat($("fa").value),o=parseFloat($("fo").value),k=parseFloat($("fk").value);
- if(!(a>0&&a<40&&o>30&&o<90&&k>=0&&k<=200)){$("minfo").textContent="Vérifiez : latitude 0–40 °S, longitude 30–90 °E, vent 0–200 nœuds.";return}
- mine.push({n:$("fn").value.slice(0,24),lat:a,lon:o,kt:k,f:$("ff").checked?1:0});
- try{localStorage.setItem(K2,JSON.stringify(mine))}catch(e){}
- $("fa").value=$("fo").value=$("fk").value="";drawMap()};
-$("fclr").onclick=function(){mine=[];try{localStorage.removeItem(K2)}catch(e){}drawMap()};
-// Secteurs (bulletin Météo-France du 15/12/2026, 06 h)
-var SECT={
-"Nord":["Saint-Denis, La Possession, Le Port, Sainte-Marie","Vigilance jaune fortes pluies et orages. Averses dès le lever du jour, fortes sur les hauteurs de Saint-Denis. Vent de Nord : rafales de 50 à 60 km/h, localement 70 km/h dans les hauts de Saint-Denis. 29 à 32 °C sur le littoral.","Ciel maussade, petites averses sur le Nord au début, puis averses parfois soutenues de Saint-Denis à Sainte-Rose dans la matinée, moins fortes qu’hier. 31 à 34 °C."],
-"Ouest":["Saint-Paul, Saint-Gilles, Saint-Leu, Trois-Bassins","Averses sur les pentes du Maïdo le matin, puis de Saint-Paul à Saint-Louis en début d’après-midi (Bois de Nèfle, Colimaçons). 33 à 34 °C localement sur les plages.","Plages de l’Ouest et du Sud-Ouest plutôt lumineuses le matin, puis averses à la mi-journée sur la baie de Saint-Paul et La Possession. Rafales de 40 à 50 km/h entre La Possession et le Cap Lahoussaye."],
-"Sud":["Saint-Pierre, Étang-Salé, Saint-Joseph, Saint-Philippe","Ciel souvent nuageux avec des averses passagères, notamment vers Saint-Louis en début d’après-midi. 29 à 32 °C sur le littoral.","Averses sur le Tampon et le Sud Sauvage à la mi-journée, puis assez généralisées l’après-midi, plus fréquentes sur le Sud et le Sud-Ouest (hauts et littoral). 31 à 34 °C."],
-"Est":["Saint-André, Saint-Benoît, Sainte-Rose, Bras-Panon","Vigilance jaune fortes pluies et orages. Averses de Saint-Paul à Sainte-Rose dès le lever du jour, fortes et souvent orageuses sur les hauteurs de Saint-Benoît, Sainte-Rose, la Plaine des Palmistes et Takamaka.","Averses parfois soutenues dans le Nord-Est (Salazie, Bélouve, Takamaka) dans la matinée, avec des cumuls plus faibles qu’hier. Rafales de 40 à 50 km/h du côté de la route des Laves."],
-"Hauts et cirques":["Cilaos, Salazie, Mafate et hauts de l’île","Fortes averses sur les hauteurs de l’Est et du Nord (axe Saint-Denis à Saint-Philippe par la Plaine des Palmistes). Cilaos arrosé en début d’après-midi. 22 à 26 °C dans les cirques, 20 °C au Maïdo et au Pas de Bellecombe.","Salazie et Bélouve concernés dans la matinée, averses plus généralisées l’après-midi. 23 à 27 °C dans les terres, 20 à 21 °C au Maïdo et au Pas de Bellecombe."]
-};
-var act="Nord";
-function drawSec(){var c=$("secChips");c.innerHTML="";Object.keys(SECT).forEach(function(k){var b=document.createElement("button");b.textContent=k;if(k===act)b.className="pri";b.onclick=function(){act=k;drawSec()};c.appendChild(b)});var d=SECT[act];$("secPl").textContent=d[0];$("secT").textContent=d[1];$("secD").textContent=d[2]}
-drawSec();
-drawMap();
-render(cur);
-</script></body></html>
+    <section class="card" id="sec-saison">
+      <h2>Échelle d’alerte à La Réunion</h2>
+      <div class="ladder" id="ladder"></div>
+      <div class="chips" id="sim" style="margin-top:10px"></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Saison 2026-2027</h2>
+        <p style="margin:0 0 8px">Contexte El Niño : activité attendue <b>inférieure à la normale</b> (CMRS, nov. 2026), mais les Mascareignes restent exposées. Maurice annonce 5 à 7 tempêtes ou cyclones possibles.</p>
+        <p class="note">Pour les fêtes : temps chaud et humide, alizé faible nord-est à nord, averses orageuses sur le relief après un mois de décembre déficitaire.</p>
+      </section>
+
+      <section class="card">
+        <h2>📜 Historique 2026-2027</h2>
+        <table class="tb">
+          <tr><td>Agueda</td><td>Formée le 20 oct. (tempête tropicale).</td></tr>
+          <tr><td>Système n°02</td><td>3–11 nov. (tempête tropicale modérée le 7).</td></tr>
+          <tr><td>Système n°03</td><td>21–26 nov. (brièvement dépression tropicale le 24).</td></tr>
+          <tr><td>Bertrand</td><td>Nommé le 3 déc., intense le 7 (936 hPa), éloigné de Rodrigues les 14–15 déc., éteint le 18.</td></tr>
+        </table>
+      </section>
+    </div>
+
+    <div class="grid-2" id="sec-kit">
+      <section class="card">
+        <h2>🎒 Kit de préparation <span class="pill" id="kitCount">0/6</span></h2>
+        <div class="prog"><i id="kitBar" style="width:0%"></i></div>
+        <div id="kitList"></div>
+      </section>
+
+      <section class="card tel">
+        <h2>📞 Numéros &amp; liens officiels</h2>
+        <p style="margin:0 0 10px">Samu <a href="tel:15">15</a> · Pompiers <a href="tel:18">18</a> · Police/Gendarmerie <a href="tel:17">17</a><br>
+        Météo-France : <a href="tel:0892680000">08 92 68 00 00</a> · Cyclone <a href="tel:0897650101">08 97 65 01 01</a></p>
+        <div class="links">
+          <a href="https://vigilance.meteofrance.fr" target="_blank" rel="noopener">Vigilance Météo-France ↗</a>
+          <a href="https://meteofrance.re" target="_blank" rel="noopener">Météo-France Réunion ↗</a>
+          <a href="https://www.vigicrues.gouv.fr" target="_blank" rel="noopener">Vigicrues ↗</a>
+          <a href="https://www.ipgp.fr/communiques-et-bulletins-de-lobservatoire/" target="_blank" rel="noopener">OVPF-IPGP ↗</a>
+        </div>
+        <p class="note" style="margin-top:10px">En situation réelle, la vigilance officielle de Météo-France et les arrêtés préfectoraux priment toujours.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    var STATUS = { level: "pluie", updated: "23 décembre 2026", text: "Aucun phénomène cyclonique en cours : Bertrand est terminé." };
+    var L = {
+      none: { n: "Pas de vigilance", c: "#2e9e5b", t: "#fff", d: "Aucun phénomène cyclonique ne menace l’île.", b: null },
+      jaune: { n: "Pré-alerte (jaune)", c: "#f5c400", t: "#222", d: "Menace possible sous 24 à 72 h. Restez informé.", b: "Pré-alerte cyclonique : menace possible sous 24 à 72 h" },
+      orange: { n: "Alerte orange", c: "#f08a00", t: "#222", d: "Danger dans les 24 h. Réserves et consignes.", b: "ALERTE ORANGE cyclonique : danger dans les 24 h" },
+      rouge: { n: "Alerte rouge", c: "#d62828", t: "#fff", d: "Impact en cours ou imminent. Restez à l’abri.", b: "ALERTE ROUGE cyclonique : restez à l’abri" },
+      violette: { n: "Alerte violette", c: "#7b2cbf", t: "#fff", d: "Cyclone majeur (>200 km/h). Confinement strict.", b: "ALERTE VIOLETTE : cyclone majeur, confinement strict" },
+      sauvegarde: { n: "Sauvegarde", c: "#555d66", t: "#fff", d: "Dangers résiduels. Attendez la levée officielle.", b: "Phase de sauvegarde : attendez la levée de l’alerte" },
+      pluie: { n: "Pluies / orages (jaune)", c: "#f5c400", t: "#222", d: "Fortes averses orageuses sur le Nord et l’Est. Prudence ravines et radiers.", b: "Vigilance jaune fortes pluies et orages : Nord et Est jusqu’à 16 h" }
+    };
+    var ORDER = ["none", "jaune", "orange", "rouge", "violette", "sauvegarde"];
+    var cur = STATUS.level;
+    function $(id) { return document.getElementById(id); }
+
+    function render(lv) {
+      var o = L[lv], b = $("banner"), r = document.documentElement;
+      if (o.b) {
+        b.style.display = "block"; b.style.background = o.c; b.style.color = o.t;
+        b.innerHTML = "";
+        var s = document.createElement("span"); s.textContent = "⚠️ " + o.b; b.appendChild(s);
+        var sm = document.createElement("small");
+        sm.textContent = (lv === STATUS.level ? "Relevé le " + STATUS.updated : "Prévisualisation (simulation)") + " · vigilance.meteofrance.fr";
+        b.appendChild(sm);
+        r.style.setProperty("--bannerbg", o.c);
+      } else {
+        b.style.display = "none"; r.style.setProperty("--bannerbg", "var(--bg)");
+      }
+      $("sdot").style.background = o.c;
+      $("stitle").textContent = o.n;
+      $("stext").textContent = (lv === STATUS.level ? STATUS.text + " " : "") + o.d;
+      $("sdate").textContent = lv === STATUS.level ? "Relevé le " + STATUS.updated : "Simulation locale";
+      document.querySelectorAll(".step").forEach(function (el) { el.classList.toggle("on", el.dataset.l === lv); });
+    }
+
+    var lad = $("ladder");
+    ORDER.forEach(function (k) {
+      var o = L[k], d = document.createElement("div");
+      d.className = "step"; d.dataset.l = k;
+      d.innerHTML = '<span class="dot" style="background:' + o.c + ';margin-top:5px"></span><div><b></b><span></span></div>';
+      d.querySelector("b").textContent = o.n;
+      d.querySelector("span:last-child").textContent = o.d;
+      d.onclick = function () { cur = k; render(k); };
+      lad.appendChild(d);
+    });
+    var rs = document.createElement("button");
+    rs.type = "button"; rs.textContent = "Revenir à la situation relevée";
+    rs.onclick = function () { cur = STATUS.level; render(cur); };
+    $("sim").appendChild(rs);
+
+    $("themeBtn").onclick = function () {
+      var root = document.documentElement;
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+    };
+
+    var TRACK = [
+      { n: "Bertrand", lat: 5.6, lon: 87.9, kt: 81, f: 0, t: "04/12 10h" },
+      { n: "Bertrand", lat: 5.2, lon: 86.1, kt: 59, f: 0, t: "05/12 10h" },
+      { n: "Bertrand", lat: 4.5, lon: 83.5, kt: 90, f: 0, t: "07/12 00h UTC" },
+      { n: "Bertrand", lat: 5.1, lon: 83.3, kt: 100, f: 0, t: "07/12 12h UTC" },
+      { n: "Bertrand", lat: 7.1, lon: 80.2, kt: 90, f: 0, t: "09/12" },
+      { n: "Bertrand", lat: 15.3, lon: 67.9, kt: 90, f: 0, t: "14/12 04h" },
+      { n: "Bertrand", lat: 17.2, lon: 67.5, kt: 90, f: 0, t: "14/12 16h" },
+      { n: "Bertrand", lat: 19.0, lon: 67.5, kt: 70, f: 0, t: "15/12 00h UTC" },
+      { n: "Bertrand", lat: 21.3, lon: 68.0, kt: 55, f: 0, t: "16/12 03h UTC" }
+    ];
+    var K2 = "cyc-track-v2", mine = [];
+    try { mine = JSON.parse(localStorage.getItem(K2) || "[]"); } catch (e) { mine = []; }
+    function px(o) { return (o - 34) * 10; }
+    function py(a) { return (a - 1) * 10; }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+    function cat(k) {
+      return k < 34 ? ["Dépression", "#8a97a3"] :
+             k < 64 ? ["Tempête tropicale", "#e0b400"] :
+             k < 90 ? ["Cyclone tropical", "#f08a00"] :
+             k < 116 ? ["Cyclone intense", "#d62828"] : ["Cyclone très intense", "#7b2cbf"];
+    }
+    function km(a, b, c, d) {
+      var r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r;
+      var h = Math.sin(x / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) ** 2;
+      return 12742 * Math.asin(Math.sqrt(h));
+    }
+    function poly(a) { return a.map(function (p) { return px(p[0]) + "," + py(p[1]); }).join(" "); }
+    var MAD = [[49.3,12],[50.4,15.5],[49.5,17.5],[49.2,19.5],[48.4,22.5],[47,25],[45.2,25.6],[44,24.5],[43.5,22],[44.2,19.5],[44,17],[46.5,15.8],[47.5,14]];
+    var AFR = [[34,1],[41.5,1],[40.9,2.3],[39.7,4],[39.3,8],[39.6,10.5],[40.5,11],[40.6,14],[40.3,15.8],[37.5,17.8],[35,19.8],[35.5,23],[33.5,25],[32.9,26.5],[34,26.5]];
+    var ISL = [["La Réunion",55.5,21.1,3.6],["Maurice",57.55,20.2,2.5],["Rodrigues",63.4,19.7,2],["Mayotte",45.2,12.8,2],["Seychelles",55.5,4.7,2],["Diego Garcia",72.4,7.3,2]];
+
+    function drawMap() {
+      var P = TRACK.concat(mine), s = "", g;
+      for (g = 40; g <= 90; g += 10) s += '<line class="gl" x1="' + px(g) + '" y1="0" x2="' + px(g) + '" y2="350"/><text class="gt" x="' + (px(g) + 2) + '" y="344">' + g + '°E</text>';
+      for (g = 10; g <= 30; g += 10) s += '<line class="gl" x1="0" y1="' + py(g) + '" x2="560" y2="' + py(g) + '"/><text class="gt" x="2" y="' + (py(g) - 2) + '">' + g + '°S</text>';
+      s += '<polygon class="ld" points="' + poly(MAD) + '"/><polygon class="ld" points="' + poly(AFR) + '"/>';
+      [300, 600, 1000].forEach(function (r) {
+        var ry = r / 111 * 10;
+        s += '<ellipse class="ring" cx="' + px(55.5) + '" cy="' + py(21.1) + '" rx="' + (ry / .933).toFixed(1) + '" ry="' + ry.toFixed(1) + '"/><text class="gt" x="' + (px(55.5) + 2) + '" y="' + (py(21.1) + ry + 8).toFixed(1) + '">' + r + ' km</text>';
+      });
+      ISL.forEach(function (o) {
+        s += '<circle class="isl" cx="' + px(o[1]) + '" cy="' + py(o[2]) + '" r="' + o[3] + '"/>';
+        if (o[0] === "La Réunion" || o[0] === "Maurice" || o[0] === "Mayotte") {
+          s += '<text class="il" x="' + (px(o[1]) + 5) + '" y="' + (py(o[2]) + (o[0] === "Maurice" ? -4 : 10)) + '">' + o[0] + '</text>';
+        }
+      });
+      var real = P.filter(function (p) { return !p.f; }), fc = P.filter(function (p) { return p.f; });
+      if (real.length > 1) s += '<polyline fill="none" stroke="var(--fg)" stroke-width="1.6" points="' + poly(real.map(function (p) { return [p.lon, p.lat]; })) + '"/>';
+      var fl = (real.length ? [real[real.length - 1]] : []).concat(fc);
+      if (fl.length > 1) s += '<polyline fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="4 3" points="' + poly(fl.map(function (p) { return [p.lon, p.lat]; })) + '"/>';
+      P.forEach(function (p, idx) {
+        var dKm = Math.round(km(p.lat, p.lon, 21.1, 55.5));
+        s += '<circle class="pt" data-idx="' + idx + '" cx="' + px(p.lon) + '" cy="' + py(p.lat) + '" r="' + (p.f ? 4.5 : 6) + '" fill="' + (p.f ? "none" : cat(p.kt)[1]) + '" stroke="' + cat(p.kt)[1] + '" stroke-width="2.2" style="cursor:pointer"/>';
+      });
+      if (real.length) {
+        var last = real[real.length - 1];
+        if (last.n) s += '<text class="il" x="' + (px(last.lon) + 8) + '" y="' + (py(last.lat) - 6) + '" font-weight="700">' + esc(last.n) + '</text>';
+      }
+      $("map").innerHTML = s;
+
+      var tt = $("tooltip");
+      document.querySelectorAll("#map .pt").forEach(function (el) {
+        el.onmousemove = function (ev) {
+          var p = P[+el.dataset.idx], c = cat(p.kt), d = Math.round(km(p.lat, p.lon, 21.1, 55.5)).toLocaleString("fr-FR");
+          tt.innerHTML = "<b>" + esc(p.n || "Point") + (p.f ? " (prévision)" : "") + "</b><br>" + c[0] + " · " + p.kt + " kt (" + Math.round(p.kt * 1.852) + " km/h)<br>" + p.lat + "°S, " + p.lon + "°E · " + d + " km" + (p.t ? "<br><span style='opacity:.75'>" + esc(p.t) + "</span>" : "");
+          tt.style.display = "block";
+          tt.style.left = (ev.clientX + 12) + "px";
+          tt.style.top = (ev.clientY + 12) + "px";
+        };
+        el.onmouseleave = function () { tt.style.display = "none"; };
+      });
+
+      if (real.length) {
+        var q = real[real.length - 1], c = cat(q.kt), dist = Math.round(km(q.lat, q.lon, 21.1, 55.5));
+        $("distBadge").textContent = dist.toLocaleString("fr-FR") + " km de La Réunion";
+        $("minfo").textContent = "Aucun système actif. Dernière position de " + (q.n || "système") + " (16/12) : " + c[0] + ", " + q.kt + " kt, à " + dist.toLocaleString("fr-FR") + " km.";
+      } else {
+        $("distBadge").textContent = "—";
+        $("minfo").textContent = "Aucun système suivi.";
+      }
+    }
+
+    $("fadd").onclick = function () {
+      var a = parseFloat($("fa").value), o = parseFloat($("fo").value), k = parseFloat($("fk").value);
+      if (!(a > 0 && a < 40 && o > 30 && o < 90 && k >= 0 && k <= 200)) {
+        $("minfo").textContent = "Vérifiez : latitude 0–40 °S, longitude 30–90 °E, vent 0–200 nœuds.";
+        return;
+      }
+      mine.push({ n: $("fn").value.slice(0, 24), lat: a, lon: o, kt: k, f: $("ff").checked ? 1 : 0, t: "Manuel" });
+      try { localStorage.setItem(K2, JSON.stringify(mine)); } catch (e) {}
+      $("fa").value = $("fo").value = $("fk").value = "";
+      drawMap();
+    };
+    $("fexp").onclick = function () {
+      navigator.clipboard?.writeText(JSON.stringify(TRACK.concat(mine), null, 2));
+      $("minfo").textContent = "Trace JSON copiée dans le presse-papiers.";
+    };
+    $("fclr").onclick = function () {
+      mine = []; try { localStorage.removeItem(K2); } catch (e) {} drawMap();
+    };
+
+    $("ktIn").oninput = function () {
+      var v = parseFloat($("ktIn").value);
+      $("ktOut").textContent = "→ " + (isNaN(v) ? 0 : Math.round(v * 1.852)) + " km/h";
+    };
+
+    var SECT = {
+      "Nord": ["Saint-Denis, La Possession, Le Port, Sainte-Marie", "Vigilance jaune fortes pluies et orages. Averses dès le lever du jour, fortes sur les hauteurs de Saint-Denis. Vent de Nord : rafales de 50 à 60 km/h, localement 70 km/h dans les hauts de Saint-Denis. 29 à 32 °C sur le littoral.", "Ciel maussade, petites averses sur le Nord au début, puis averses parfois soutenues de Saint-Denis à Sainte-Rose dans la matinée, moins fortes qu’hier. 31 à 34 °C."],
+      "Ouest": ["Saint-Paul, Saint-Gilles, Saint-Leu, Trois-Bassins", "Averses sur les pentes du Maïdo le matin, puis de Saint-Paul à Saint-Louis en début d’après-midi (Bois de Nèfle, Colimaçons). 33 à 34 °C localement sur les plages.", "Plages de l’Ouest et du Sud-Ouest plutôt lumineuses le matin, puis averses à la mi-journée sur la baie de Saint-Paul et La Possession. Rafales de 40 à 50 km/h entre La Possession et le Cap Lahoussaye."],
+      "Sud": ["Saint-Pierre, Étang-Salé, Saint-Joseph, Saint-Philippe", "Ciel souvent nuageux avec des averses passagères, notamment vers Saint-Louis en début d’après-midi. 29 à 32 °C sur le littoral.", "Averses sur le Tampon et le Sud Sauvage à la mi-journée, puis assez généralisées l’après-midi, plus fréquentes sur le Sud et le Sud-Ouest (hauts et littoral). 31 à 34 °C."],
+      "Est": ["Saint-André, Saint-Benoît, Sainte-Rose, Bras-Panon", "Vigilance jaune fortes pluies et orages. Averses de Saint-Paul à Sainte-Rose dès le lever du jour, fortes et souvent orageuses sur les hauteurs de Saint-Benoît, Sainte-Rose, la Plaine des Palmistes et Takamaka.", "Averses parfois soutenues dans le Nord-Est (Salazie, Bélouve, Takamaka) dans la matinée, avec des cumuls plus faibles qu’hier. Rafales de 40 à 50 km/h du côté de la route des Laves."],
+      "Hauts et cirques": ["Cilaos, Salazie, Mafate et hauts de l’île", "Fortes averses sur les hauteurs de l’Est et du Nord (axe Saint-Denis à Saint-Philippe par la Plaine des Palmistes). Cilaos arrosé en début d’après-midi. 22 à 26 °C dans les cirques, 20 °C au Maïdo et au Pas de Bellecombe.", "Salazie et Bélouve concernés dans la matinée, averses plus généralisées l’après-midi. 23 à 27 °C dans les terres, 20 à 21 °C au Maïdo et au Pas de Bellecombe."]
+    };
+    var act = "Nord";
+    function drawSec() {
+      var c = $("secChips"); c.innerHTML = "";
+      Object.keys(SECT).forEach(function (k) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = k;
+        if (k === act) b.className = "pri";
+        b.onclick = function () { act = k; drawSec(); };
+        c.appendChild(b);
+      });
+      var d = SECT[act];
+      $("secPl").textContent = d[0]; $("secT").textContent = d[1]; $("secD").textContent = d[2];
+    }
+
+    var KIT = [
+      "Eau potable (au moins 6 L / personne) & conserves",
+      "Lampe torche, piles de rechange & batterie externe chargée",
+      "Radio FM / accès aux bulletins officiels",
+      "Papiers d’identité, ordonnances & trousse de secours",
+      "Ruban adhésif, bâche & outils de base",
+      "Vêtements de pluie, chaussures fermées & sac étanche"
+    ];
+    var K3 = "cyc-kit-v1", kitState = [];
+    try { kitState = JSON.parse(localStorage.getItem(K3) || "[]"); } catch (e) { kitState = []; }
+    function drawKit() {
+      var box = $("kitList"); box.innerHTML = "";
+      var done = 0;
+      KIT.forEach(function (lbl, i) {
+        var checked = !!kitState[i]; if (checked) done++;
+        var lab = document.createElement("label"); lab.className = "ck";
+        var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = checked;
+        var sp = document.createElement("span"); sp.textContent = lbl; if (checked) sp.className = "checked-txt";
+        cb.onchange = function () { kitState[i] = cb.checked; try { localStorage.setItem(K3, JSON.stringify(kitState)); } catch (e) {} drawKit(); };
+        lab.appendChild(cb); lab.appendChild(sp); box.appendChild(lab);
+      });
+      $("kitCount").textContent = done + "/" + KIT.length;
+      $("kitBar").style.width = Math.round(done / KIT.length * 100) + "%";
+    }
+
+    drawSec();
+    drawMap();
+    drawKit();
+    render(cur);
+  </script>
+</body>
+</html>
