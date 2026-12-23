@@ -1,974 +1,283 @@
-<!DOCTYPE html>
-<html lang="fr" class="dark">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Suivi Cyclonique 974 - La Réunion</title>
-    
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        slate: {
-                            850: '#151e2e',
-                            950: '#0a0f1c',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- Leaflet.js CSS & JS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <style>
-        /* Custom styles for Leaflet map and Cyclone animation */
-        body {
-            background-color: #0a0f1c;
-            color: #f1f5f9;
-            font-family: 'Inter', sans-serif;
-        }
-
-        #map {
-            width: 100%;
-            height: 460px;
-            z-index: 10;
-            border-radius: 0.75rem;
-            background-color: #0f172a;
-        }
-
-        @media (min-width: 1024px) {
-            #map {
-                height: 540px;
-            }
-        }
-
-        /* Rotation animation for cyclone eye icon */
-        @keyframes spin-slow {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(-360deg); } /* Sens horaire dans l'hémisphère Sud */
-        }
-
-        @keyframes pulse-ring {
-            0% { transform: scale(0.8); opacity: 0.9; }
-            100% { transform: scale(2.1); opacity: 0; }
-        }
-
-        .cyclone-marker-container {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 48px;
-            height: 48px;
-        }
-
-        .cyclone-icon-spin {
-            animation: spin-slow 4s linear infinite;
-            filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.8));
-        }
-
-        .cyclone-pulse {
-            position: absolute;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            border: 2px solid #ef4444;
-            animation: pulse-ring 2s ease-out infinite;
-        }
-
-        /* Custom Leaflet Popup styling for dark mode */
-        .leaflet-popup-content-wrapper {
-            background: #1e293b;
-            color: #f8fafc;
-            border: 1px solid #334155;
-            border-radius: 0.75rem;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-        }
-        .leaflet-popup-tip {
-            background: #1e293b;
-            border: 1px solid #334155;
-        }
-        .leaflet-control-zoom a {
-            background-color: #1e293b !important;
-            color: #f8fafc !important;
-            border-color: #334155 !important;
-        }
-        .leaflet-control-zoom a:hover {
-            background-color: #334155 !important;
-        }
-
-        /* Smooth scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-
-        /* Alert Banner transition */
-        #alert-banner {
-            transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease;
-        }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
-
-    <!-- EN-TÊTE PRINCIPAL -->
-    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
-                    <i class="fa-solid fa-hurricane text-white text-xl cyclone-icon-spin" style="filter: none; animation-duration: 8s;"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Suivi Cyclonique 974</h1>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                            <i class="fa-solid fa-flask mr-1 text-[10px]"></i> Données de démonstration / Simulation
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-400">Bassin Sud-Ouest de l'océan Indien • La Réunion</p>
-                </div>
-            </div>
-
-            <!-- Sélecteur de Scénario rapide -->
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-                <label for="scenario-select" class="text-xs font-medium text-slate-400 whitespace-nowrap">
-                    <i class="fa-solid fa-sliders mr-1"></i> Scénario :
-                </label>
-                <select id="scenario-select" class="w-full sm:w-auto bg-slate-800 text-slate-100 text-xs sm:text-sm rounded-lg border border-slate-700 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
-                    <option value="cyclone">Cyclone Tropical "BELAL II" (Proche)</option>
-                    <option value="tempete">Tempête Tropicale Modérée en approche</option>
-                    <option value="aucun">Aucun système actif</option>
-                </select>
-            </div>
-        </div>
-    </header>
-
-    <!-- BANDEAU D'ALERTE CYCLONIQUE OFFICIEL (INTERACTIF) -->
-    <section id="alert-banner" class="bg-red-600/95 border-b border-red-400/40 text-white shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div class="flex items-start md:items-center gap-3">
-                    <div id="alert-icon-box" class="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-                        <i id="alert-icon" class="fa-solid fa-triangle-exclamation text-xl"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-xs uppercase tracking-wider font-bold opacity-90">Niveau d'alerte à La Réunion</span>
-                            <span id="alert-badge" class="px-2 py-0.5 rounded bg-black/25 text-xs font-bold uppercase">Simulation</span>
-                        </div>
-                        <h2 id="alert-title" class="text-base sm:text-lg font-extrabold leading-tight">Alerte Rouge — Confinement intégral</h2>
-                        <p id="alert-desc" class="text-xs sm:text-sm opacity-95 mt-0.5">
-                            Danger imminent. Confinement strict obligatoire à domicile ou dans un centre d'hébergement. Déplacements strictement interdits.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Sélecteur de niveau d'alerte -->
-                <div class="flex items-center gap-2 shrink-0 bg-black/20 p-1.5 rounded-lg border border-white/15">
-                    <label for="alert-select" class="text-xs font-semibold pl-1 whitespace-nowrap">Simuler l'alerte :</label>
-                    <select id="alert-select" class="bg-slate-900/90 text-white text-xs sm:text-sm font-medium rounded-md px-2.5 py-1.5 border border-white/20 focus:outline-none focus:ring-2 focus:ring-white cursor-pointer">
-                        <option value="none">Pas d'alerte</option>
-                        <option value="jaune">Pré-alerte Jaune</option>
-                        <option value="orange">Alerte Orange</option>
-                        <option value="rouge" selected>Alerte Rouge</option>
-                        <option value="violette">Alerte Violette</option>
-                        <option value="sauvegarde">Phase de Sauvegarde</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CONTENU PRINCIPAL -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-        <!-- KPI / PARAMÈTRES DU SYSTÈME -->
-        <section aria-label="Paramètres du système cyclonique">
-            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-                <!-- Carte 1 : Nom & Classification -->
-                <div class="col-span-2 lg:col-span-1 bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm hover:border-slate-700 transition">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
-                        <span>Système</span>
-                        <i class="fa-solid fa-hurricane text-sky-400"></i>
-                    </div>
-                    <div id="kpi-name" class="text-xl font-bold text-white truncate">BELAL II</div>
-                    <div id="kpi-class" class="text-xs font-semibold text-red-400 mt-1">Cyclone Tropical Intense</div>
-                </div>
-
-                <!-- Carte 2 : Pression -->
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm hover:border-slate-700 transition">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
-                        <span>Pression au centre</span>
-                        <i class="fa-solid fa-gauge-high text-indigo-400"></i>
-                    </div>
-                    <div class="flex items-baseline gap-1">
-                        <span id="kpi-pressure" class="text-2xl font-bold text-white">942</span>
-                        <span class="text-xs text-slate-400">hPa</span>
-                    </div>
-                    <div id="kpi-pressure-trend" class="text-[11px] text-amber-400 mt-1 flex items-center gap-1">
-                        <i class="fa-solid fa-arrow-trend-down"></i> En creusement
-                    </div>
-                </div>
-
-                <!-- Carte 3 : Vents -->
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm hover:border-slate-700 transition">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
-                        <span>Vents moyens</span>
-                        <i class="fa-solid fa-wind text-cyan-400"></i>
-                    </div>
-                    <div class="flex items-baseline gap-1">
-                        <span id="kpi-wind" class="text-2xl font-bold text-white">185</span>
-                        <span class="text-xs text-slate-400">km/h</span>
-                    </div>
-                    <div id="kpi-gust" class="text-[11px] text-slate-300 mt-1">Rafales : 260 km/h</div>
-                </div>
-
-                <!-- Carte 4 : Déplacement -->
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm hover:border-slate-700 transition">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
-                        <span>Déplacement</span>
-                        <i class="fa-solid fa-compass text-emerald-400"></i>
-                    </div>
-                    <div id="kpi-move" class="text-xl sm:text-2xl font-bold text-white">OSO 14 <span class="text-xs font-normal text-slate-400">km/h</span></div>
-                    <div id="kpi-coords" class="text-[11px] text-slate-400 mt-1">19.9°S / 57.1°E</div>
-                </div>
-
-                <!-- Carte 5 : Distance de La Réunion -->
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm hover:border-slate-700 transition">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium mb-1">
-                        <span>Distance / Cap</span>
-                        <i class="fa-solid fa-location-crosshairs text-rose-400"></i>
-                    </div>
-                    <div class="flex items-baseline gap-1">
-                        <span id="kpi-distance" class="text-2xl font-bold text-rose-400">--</span>
-                        <span class="text-xs text-slate-400">km</span>
-                    </div>
-                    <div id="kpi-bearing" class="text-[11px] text-slate-300 mt-1">Cap : --</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- GRILLE PRINCIPALE : CARTE + CHRONOLOGIE -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            <!-- CARTE INTERACTIVE LEAFLET -->
-            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div class="flex items-center gap-2">
-                        <h3 class="text-sm sm:text-base font-bold text-white">
-                            <i class="fa-solid fa-map-location-dot text-sky-400 mr-1.5"></i> Carte du bassin Sud-Ouest de l'océan Indien
-                        </h3>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button id="btn-center-reunion" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 rounded-lg border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-island-tropical text-emerald-400"></i> La Réunion
-                        </button>
-                        <button id="btn-center-cyclone" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-xs font-medium text-white rounded-lg transition flex items-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-crosshairs"></i> Le Cyclone
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Conteneur de la carte -->
-                <div class="relative rounded-xl overflow-hidden border border-slate-800">
-                    <div id="map"></div>
-                    <!-- Légende flottante -->
-                    <div class="absolute bottom-3 left-3 z-[400] bg-slate-900/90 backdrop-blur-sm border border-slate-700 rounded-lg px-3 py-2 text-[11px] text-slate-300 space-y-1 shadow-lg pointer-events-none">
-                        <div class="flex items-center gap-2">
-                            <span class="w-4 h-0.5 bg-sky-400 inline-block"></span> Trajectoire passée
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-4 h-0.5 border-t-2 border-dashed border-rose-400 inline-block"></span> Trajectoire prévue
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-rose-500/25 border border-rose-400/50 inline-block"></span> Cône d'incertitude
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- CHRONOLOGIE DES PRÉVISIONS -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm sm:text-base font-bold text-white">
-                        <i class="fa-solid fa-clock-rotate-left text-indigo-400 mr-1.5"></i> Prévisions & Échéances
-                    </h3>
-                    <span class="text-[11px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-md">Heure locale (+04)</span>
-                </div>
-
-                <div id="timeline-container" class="flex-1 space-y-3 overflow-y-auto pr-1">
-                    <!-- Rempli dynamiquement par JavaScript -->
-                </div>
-
-                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
-                    <i class="fa-solid fa-circle-info text-sky-400 mr-1"></i>
-                    Ces trajectoires et intensités sont simulées à titre démonstratif. Référez-vous toujours aux bulletins officiels de <strong>Météo-France Réunion</strong>.
-                </div>
-            </div>
-        </div>
-
-        <!-- ONGLETS PRATIQUES POUR LES RÉUNIONNAIS -->
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
-            <!-- Barre d'onglets -->
-            <div class="flex overflow-x-auto border-b border-slate-800 bg-slate-950/50">
-                <button class="tab-btn active px-5 py-3.5 text-sm font-semibold whitespace-nowrap border-b-2 border-sky-500 text-sky-400 flex items-center gap-2 transition cursor-pointer" data-tab="kit">
-                    <i class="fa-solid fa-kit-medical"></i> Kit de préparation
-                </button>
-                <button class="tab-btn px-5 py-3.5 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition cursor-pointer" data-tab="numeros">
-                    <i class="fa-solid fa-phone-volume"></i> Numéros utiles & Sources
-                </button>
-                <button class="tab-btn px-5 py-3.5 text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition cursor-pointer" data-tab="echelle">
-                    <i class="fa-solid fa-layer-group"></i> Échelle des alertes
-                </button>
-            </div>
-
-            <!-- Contenu des onglets -->
-            <div class="p-5 sm:p-6">
-                
-                <!-- ONGLET 1 : KIT DE PRÉPARATION -->
-                <div id="tab-kit" class="tab-content space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <h3 class="text-lg font-bold text-white">Checklist de préparation cyclonique</h3>
-                            <p class="text-sm text-slate-400">Votre progression est automatiquement sauvegardée sur votre appareil.</p>
-                        </div>
-                        <button id="btn-reset-kit" class="self-start sm:self-auto px-3 py-1.5 text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition cursor-pointer">
-                            <i class="fa-solid fa-rotate-left mr-1"></i> Réinitialiser
-                        </button>
-                    </div>
-
-                    <!-- Barre de progression -->
-                    <div class="bg-slate-950 rounded-xl p-4 border border-slate-800">
-                        <div class="flex justify-between text-xs font-semibold mb-2">
-                            <span class="text-slate-300">État de préparation</span>
-                            <span id="kit-progress-text" class="text-sky-400">0% (0/10)</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="kit-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </div>
-
-                    <!-- Liste interactive -->
-                    <div id="kit-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <!-- Généré par JS -->
-                    </div>
-                </div>
-
-                <!-- ONGLET 2 : NUMÉROS UTILES & SOURCES -->
-                <div id="tab-numeros" class="tab-content hidden space-y-6">
-                    <div>
-                        <h3 class="text-lg font-bold text-white mb-1">Numéros d'urgence (Gratuits 24h/24)</h3>
-                        <p class="text-sm text-slate-400 mb-4">En cas d'urgence vitale ou de danger immédiat pendant le cyclone.</p>
-                        
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-                            <a href="tel:15" class="bg-slate-950 border border-slate-800 hover:border-red-500/60 rounded-xl p-4 text-center transition group">
-                                <div class="text-3xl font-extrabold text-red-400 group-hover:scale-105 transition">15</div>
-                                <div class="text-sm font-bold text-white mt-1">SAMU</div>
-                                <div class="text-xs text-slate-400">Urgence médicale</div>
-                            </a>
-                            <a href="tel:17" class="bg-slate-950 border border-slate-800 hover:border-sky-500/60 rounded-xl p-4 text-center transition group">
-                                <div class="text-3xl font-extrabold text-sky-400 group-hover:scale-105 transition">17</div>
-                                <div class="text-sm font-bold text-white mt-1">Police / Gendarmerie</div>
-                                <div class="text-xs text-slate-400">Sécurité publique</div>
-                            </a>
-                            <a href="tel:18" class="bg-slate-950 border border-slate-800 hover:border-orange-500/60 rounded-xl p-4 text-center transition group">
-                                <div class="text-3xl font-extrabold text-orange-400 group-hover:scale-105 transition">18</div>
-                                <div class="text-sm font-bold text-white mt-1">Pompiers (SDIS)</div>
-                                <div class="text-xs text-slate-400">Secours & Incendies</div>
-                            </a>
-                            <a href="tel:112" class="bg-slate-950 border border-slate-800 hover:border-emerald-500/60 rounded-xl p-4 text-center transition group">
-                                <div class="text-3xl font-extrabold text-emerald-400 group-hover:scale-105 transition">112</div>
-                                <div class="text-sm font-bold text-white mt-1">Urgences Europe</div>
-                                <div class="text-xs text-slate-400">Numéro unique</div>
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-slate-800">
-                        <h3 class="text-lg font-bold text-white mb-3">Sources officielles de référence</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <a href="https://vigilance.meteofrance.fr/fr/la-reunion" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-4 bg-slate-950 border border-slate-800 hover:border-sky-500/50 rounded-xl transition">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center">
-                                        <i class="fa-solid fa-cloud-showers-heavy"></i>
-                                    </div>
-                                    <div>
-                                        <div class="text-sm font-bold text-white">Météo-France Réunion</div>
-                                        <div class="text-xs text-slate-400">vigilance.meteofrance.fr/fr/la-reunion</div>
-                                    </div>
-                                </div>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-slate-500"></i>
-                            </a>
-
-                            <a href="https://www.reunion.gouv.fr/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-4 bg-slate-950 border border-slate-800 hover:border-sky-500/50 rounded-xl transition">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
-                                        <i class="fa-solid fa-landmark"></i>
-                                    </div>
-                                    <div>
-                                        <div class="text-sm font-bold text-white">Préfecture de La Réunion</div>
-                                        <div class="text-xs text-slate-400">Communiqués officiels ORSEC Cyclones</div>
-                                    </div>
-                                </div>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-slate-500"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ONGLET 3 : ÉCHELLE DES ALERTES -->
-                <div id="tab-echelle" class="tab-content hidden space-y-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Les niveaux d'alerte cyclonique à La Réunion</h3>
-                        <p class="text-sm text-slate-400">Rappel du dispositif officiel ORSEC Cyclones.</p>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <!-- Jaune -->
-                        <div class="bg-slate-950 border-l-4 border-yellow-400 rounded-r-xl p-4 border-t border-r border-b border-slate-800">
-                            <div class="text-xs font-bold uppercase text-yellow-400 mb-1">Pré-alerte Jaune</div>
-                            <div class="text-sm font-bold text-white mb-1">Menace potentielle (> 24h)</div>
-                            <p class="text-xs text-slate-400 leading-relaxed">Le phénomène se rapproche. Préparez votre habitation, faites vos réserves d'eau et de nourriture, et tenez-vous informé.</p>
-                        </div>
-                        <!-- Orange -->
-                        <div class="bg-slate-950 border-l-4 border-orange-500 rounded-r-xl p-4 border-t border-r border-b border-slate-800">
-                            <div class="text-xs font-bold uppercase text-orange-400 mb-1">Alerte Orange</div>
-                            <div class="text-sm font-bold text-white mb-1">Danger dans les 24h</div>
-                            <p class="text-xs text-slate-400 leading-relaxed">Fermeture des écoles et crèches. Évitez les déplacements inutiles, mettez les objets volants à l'abri et préparez le confinement.</p>
-                        </div>
-                        <!-- Rouge -->
-                        <div class="bg-slate-950 border-l-4 border-red-600 rounded-r-xl p-4 border-t border-r border-b border-slate-800">
-                            <div class="text-xs font-bold uppercase text-red-500 mb-1">Alerte Rouge</div>
-                            <div class="text-sm font-bold text-white mb-1">Danger imminent</div>
-                            <p class="text-xs text-slate-400 leading-relaxed">Confinement intégral obligatoire. Interdiction formelle de circuler. Les services de secours n'interviennent plus que sur urgence absolue.</p>
-                        </div>
-                        <!-- Violette -->
-                        <div class="bg-slate-950 border-l-4 border-purple-600 rounded-r-xl p-4 border-t border-r border-b border-slate-800">
-                            <div class="text-xs font-bold uppercase text-purple-400 mb-1">Alerte Violette</div>
-                            <div class="text-sm font-bold text-white mb-1">Danger exceptionnel (Vents > 200 km/h)</div>
-                            <p class="text-xs text-slate-400 leading-relaxed">Confinement strict y compris pour les services de secours et de sécurité. Ne sortez sous aucun prétexte.</p>
-                        </div>
-                        <!-- Sauvegarde -->
-                        <div class="bg-slate-950 border-l-4 border-sky-400 rounded-r-xl p-4 border-t border-r border-b border-slate-800">
-                            <div class="text-xs font-bold uppercase text-sky-400 mb-1">Phase de Sauvegarde</div>
-                            <div class="text-sm font-bold text-white mb-1">Danger cyclonique écarté</div>
-                            <p class="text-xs text-slate-400 leading-relaxed">La menace est passée mais des dangers persistent (câbles électriques au sol, ravines en crue, éboulis). Restez extrêmement prudent.</p>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-    </main>
-
-    <!-- PIED DE PAGE -->
-    <footer class="bg-slate-950 border-t border-slate-800 py-5 mt-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>© 2026 Suivi Cyclonique 974 — Application de démonstration et de sensibilisation.</p>
-            <p>La Réunion • Océan Indien</p>
-        </div>
-    </footer>
-
-    <!-- LOGIQUE JAVASCRIPT -->
-    <script>
-        // ==========================================
-        // 1. CONSTANTES ET DONNÉES DE SIMULATION
-        // ==========================================
-        const REUNION_COORDS = [-21.1151, 55.5364];
-
-        const ALERT_CONFIG = {
-            none: {
-                bg: 'bg-emerald-700 border-emerald-500/40',
-                title: "Pas d'alerte cyclonique",
-                badge: 'Normal',
-                desc: "Aucune menace cyclonique immédiate sur La Réunion. Restez attentif à la météo quotidienne.",
-                icon: 'fa-circle-check'
-            },
-            jaune: {
-                bg: 'bg-yellow-500 border-yellow-300/60 text-slate-950',
-                title: "Pré-alerte Jaune — Menace potentielle",
-                badge: 'Pré-alerte',
-                desc: "Un système cyclonique évolue dans la zone et représente une menace à plus de 24h. Vérifiez vos réserves.",
-                icon: 'fa-eye'
-            },
-            orange: {
-                bg: 'bg-orange-600 border-orange-400/50',
-                title: "Alerte Orange — Danger dans les 24h",
-                badge: 'Alerte',
-                desc: "Les conditions météorologiques se dégradent. Les établissements scolaires sont fermés. Préparez votre confinement.",
-                icon: 'fa-triangle-exclamation'
-            },
-            rouge: {
-                bg: 'bg-red-600 border-red-400/50',
-                title: "Alerte Rouge — Confinement intégral",
-                badge: 'Danger imminent',
-                desc: "Danger imminent. Confinement strict obligatoire à domicile ou dans un centre d'hébergement. Déplacements strictement interdits.",
-                icon: 'fa-house-lock'
-            },
-            violette: {
-                bg: 'bg-purple-700 border-purple-400/50',
-                title: "Alerte Violette — Danger exceptionnel",
-                badge: 'Extrême',
-                desc: "Cyclone très intense (vents > 200 km/h). Confinement strict pour TOUS, y compris les services de secours.",
-                icon: 'fa-skull-crossbones'
-            },
-            sauvegarde: {
-                bg: 'bg-sky-600 border-sky-400/50',
-                title: "Phase de Sauvegarde — Danger écarté",
-                badge: 'Prudence',
-                desc: "La menace cyclonique est passée mais des dangers subsistent : câbles au sol, ravines en crue, éboulis. Limitez vos déplacements.",
-                icon: 'fa-shield-halved'
-            }
-        };
-
-        const SCENARIOS = {
-            cyclone: {
-                active: true,
-                recommendedAlert: 'rouge',
-                name: 'BELAL II',
-                classification: 'Cyclone Tropical Intense',
-                classColor: 'text-red-400',
-                pressure: 942,
-                pressureTrend: 'En creusement',
-                wind: 185,
-                gust: 260,
-                move: 'OSO 14',
-                currentPos: [-19.95, 56.95],
-                pastTrack: [
-                    [-17.2, 61.5],
-                    [-17.8, 60.2],
-                    [-18.5, 59.0],
-                    [-19.2, 57.9],
-                    [-19.95, 56.95]
-                ],
-                forecastTrack: [
-                    [-19.95, 56.95],
-                    [-20.65, 55.90],
-                    [-21.20, 54.85],
-                    [-22.10, 53.60],
-                    [-23.50, 52.80]
-                ],
-                conePolygon: [
-                    [-19.95, 56.95],
-                    [-20.15, 55.80],
-                    [-20.30, 54.50],
-                    [-21.10, 52.80],
-                    [-22.60, 51.40],
-                    [-24.40, 52.40],
-                    [-24.20, 54.20],
-                    [-22.40, 55.20],
-                    [-21.20, 56.20]
-                ],
-                timeline: [
-                    { step: 'Actuel', time: 'Maintenant', intensity: 'Cyclone Tropical Intense', wind: '185 km/h', gust: '260 km/h', note: 'Œil bien défini à l\'est-nord-est de La Réunion.' },
-                    { step: '+12h', time: 'Nuit prochaine', intensity: 'Cyclone Tropical Intense', wind: '175 km/h', gust: '245 km/h', note: 'Passage au plus près de l\'île.' },
-                    { step: '+24h', time: 'Demain midi', intensity: 'Cyclone Tropical', wind: '150 km/h', gust: '210 km/h', note: 'Éloignement progressif vers l\'ouest-sud-ouest.' },
-                    { step: '+48h', time: 'J+2', intensity: 'Forte Tempête Tropicale', wind: '110 km/h', gust: '155 km/h', note: 'Affaiblissement sur eaux plus fraîches.' },
-                    { step: '+72h', time: 'J+3', intensity: 'Tempête Tropicale Modérée', wind: '80 km/h', gust: '115 km/h', note: 'Évacuation vers le sud.' }
-                ]
-            },
-            tempete: {
-                active: true,
-                recommendedAlert: 'jaune',
-                name: 'CANDICE II',
-                classification: 'Tempête Tropicale Modérée',
-                classColor: 'text-yellow-400',
-                pressure: 992,
-                pressureTrend: 'Stationnaire',
-                wind: 75,
-                gust: 105,
-                move: 'SSO 18',
-                currentPos: [-16.80, 58.60],
-                pastTrack: [
-                    [-14.5, 60.8],
-                    [-15.3, 59.9],
-                    [-16.1, 59.2],
-                    [-16.80, 58.60]
-                ],
-                forecastTrack: [
-                    [-16.80, 58.60],
-                    [-18.20, 57.50],
-                    [-19.80, 56.60],
-                    [-21.90, 56.20],
-                    [-24.20, 56.50]
-                ],
-                conePolygon: [
-                    [-16.80, 58.60],
-                    [-18.00, 56.80],
-                    [-19.80, 55.20],
-                    [-22.10, 54.40],
-                    [-24.80, 54.60],
-                    [-24.80, 58.40],
-                    [-22.10, 58.10],
-                    [-19.80, 58.00],
-                    [-18.20, 58.40]
-                ],
-                timeline: [
-                    { step: 'Actuel', time: 'Maintenant', intensity: 'Tempête Tropicale Modérée', wind: '75 km/h', gust: '105 km/h', note: 'Système en organisation au nord-est des Mascareignes.' },
-                    { step: '+12h', time: 'Nuit prochaine', intensity: 'Tempête Tropicale Modérée', wind: '85 km/h', gust: '120 km/h', note: 'Trajectoire orientée vers le sud-sud-ouest.' },
-                    { step: '+24h', time: 'Demain midi', intensity: 'Forte Tempête Tropicale', wind: '95 km/h', gust: '135 km/h', note: 'Passage attendu à l\'est de La Réunion.' },
-                    { step: '+48h', time: 'J+2', intensity: 'Tempête Tropicale Modérée', wind: '80 km/h', gust: '110 km/h', note: 'Dégradation pluvieuse et houle marquée.' },
-                    { step: '+72h', time: 'J+3', intensity: 'Dépression Tropicale', wind: '60 km/h', gust: '85 km/h', note: 'Éloignement vers le sud.' }
-                ]
-            },
-            aucun: {
-                active: false,
-                recommendedAlert: 'none',
-                name: 'Aucun système',
-                classification: 'Calme sur le bassin',
-                classColor: 'text-emerald-400',
-                pressure: 1013,
-                pressureTrend: 'Conditions normales',
-                wind: 15,
-                gust: 25,
-                move: '--',
-                currentPos: null,
-                pastTrack: [],
-                forecastTrack: [],
-                conePolygon: [],
-                timeline: []
-            }
-        };
-
-        const KIT_ITEMS = [
-            { id: 'eau', label: "Eau potable (min. 2L/personne/jour pour 3 jours)", category: 'Vital' },
-            { id: 'nourriture', label: "Nourriture non périssable (conserves, biscuits, etc.)", category: 'Vital' },
-            { id: 'radio', label: "Radio à piles ou à dynamo (+ piles de rechange)", category: 'Info' },
-            { id: 'lampes', label: "Lampes torches ou frontales (+ piles)", category: 'Éclairage' },
-            { id: 'batterie', label: "Batterie externe (powerbank) chargée à 100%", category: 'Info' },
-            { id: 'secours', label: "Trousse de secours & médicaments habituels", category: 'Santé' },
-            { id: 'papiers', label: "Papiers importants dans une pochette étanche", category: 'Admin' },
-            { id: 'gaz', label: "Réchaud à gaz (avec cartouches) pour cuisiner", category: 'Vital' },
-            { id: 'especes', label: "Un peu d'argent liquide en espèces", category: 'Admin' },
-            { id: 'hygiene', label: "Produits d'hygiène & sacs poubelle", category: 'Santé' }
-        ];
-
-        // ==========================================
-        // 2. FONCTIONS GÉOGRAPHIQUES (HAVERSINE & CAP)
-        // ==========================================
-        function toRad(deg) { return deg * Math.PI / 180; }
-        function toDeg(rad) { return rad * 180 / Math.PI; }
-
-        function calculateDistanceKm(lat1, lon1, lat2, lon2) {
-            const R = 6371;
-            const dLat = toRad(lat2 - lat1);
-            const dLon = toRad(lon2 - lon1);
-            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            return Math.round(R * c);
-        }
-
-        function calculateBearing(lat1, lon1, lat2, lon2) {
-            const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
-            const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
-                      Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
-            const brng = (toDeg(Math.atan2(y, x)) + 360) % 360;
-            const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
-            const idx = Math.round(brng / 22.5) % 16;
-            return `${dirs[idx]} (${Math.round(brng)}°)`;
-        }
-
-        // ==========================================
-        // 3. INITIALISATION DE LA CARTE LEAFLET
-        // ==========================================
-        const map = L.map('map', {
-            center: [-20.5, 56.5],
-            zoom: 6,
-            zoomControl: true
-        });
-
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
-            subdomains: 'abcd',
-            maxZoom: 18
-        }).addTo(map);
-
-        // Marqueur La Réunion
-        const reunionIcon = L.divIcon({
-            className: 'custom-reunion-icon',
-            html: `<div class="w-4 h-4 rounded-full bg-emerald-400 border-2 border-white shadow-[0_0_12px_#34d399]"></div>`,
-            iconSize: [16, 16],
-            iconAnchor: [8, 8]
-        });
-
-        L.marker(REUNION_COORDS, { icon: reunionIcon })
-            .addTo(map)
-            .bindPopup(`<div class="font-sans"><strong>La Réunion (974)</strong><br><span class="text-xs text-slate-300">Lat: -21.115° / Lon: 55.536°</span></div>`);
-
-        // Groupe de calques pour le cyclone
-        const cycloneLayer = L.layerGroup().addTo(map);
-
-        let currentScenarioKey = 'cyclone';
-
-        function renderScenario(key) {
-            currentScenarioKey = key;
-            const data = SCENARIOS[key];
-            cycloneLayer.clearLayers();
-
-            // Mise à jour des KPIs
-            document.getElementById('kpi-name').textContent = data.name;
-            const classEl = document.getElementById('kpi-class');
-            classEl.textContent = data.classification;
-            classEl.className = `text-xs font-semibold mt-1 ${data.classColor}`;
-
-            document.getElementById('kpi-pressure').textContent = data.pressure;
-            document.getElementById('kpi-pressure-trend').innerHTML = data.active
-                ? `<i class="fa-solid fa-arrow-trend-down"></i> ${data.pressureTrend}`
-                : `<i class="fa-solid fa-check"></i> ${data.pressureTrend}`;
-
-            document.getElementById('kpi-wind').textContent = data.wind;
-            document.getElementById('kpi-gust').textContent = `Rafales : ${data.gust} km/h`;
-            document.getElementById('kpi-move').innerHTML = data.active
-                ? `${data.move} <span class="text-xs font-normal text-slate-400">km/h</span>`
-                : `--`;
-
-            if (data.active && data.currentPos) {
-                const [cLat, cLon] = data.currentPos;
-                const dist = calculateDistanceKm(REUNION_COORDS[0], REUNION_COORDS[1], cLat, cLon);
-                const bearing = calculateBearing(REUNION_COORDS[0], REUNION_COORDS[1], cLat, cLon);
-
-                document.getElementById('kpi-coords').textContent = `${Math.abs(cLat).toFixed(2)}°S / ${cLon.toFixed(2)}°E`;
-                document.getElementById('kpi-distance').textContent = dist;
-                document.getElementById('kpi-bearing').textContent = `Cap : ${bearing}`;
-
-                // Cône d'incertitude
-                L.polygon(data.conePolygon, {
-                    color: '#fb7185',
-                    weight: 1,
-                    opacity: 0.45,
-                    fillColor: '#f43f5e',
-                    fillOpacity: 0.16
-                }).addTo(cycloneLayer);
-
-                // Trajectoire passée
-                L.polyline(data.pastTrack, {
-                    color: '#38bdf8',
-                    weight: 3,
-                    opacity: 0.9
-                }).addTo(cycloneLayer);
-
-                // Trajectoire prévue (pointillés)
-                L.polyline(data.forecastTrack, {
-                    color: '#fb7185',
-                    weight: 3,
-                    dashArray: '8, 8',
-                    opacity: 0.95
-                }).addTo(cycloneLayer);
-
-                // Points de prévision
-                data.forecastTrack.slice(1).forEach((pt, idx) => {
-                    L.circleMarker(pt, {
-                        radius: 4,
-                        color: '#fff',
-                        weight: 1,
-                        fillColor: '#fb7185',
-                        fillOpacity: 1
-                    }).addTo(cycloneLayer).bindPopup(`<div class="text-xs font-sans"><strong>Prévision +${[12,24,48,72][idx]}h</strong><br>${data.name}</div>`);
-                });
-
-                // Ligne de distance entre La Réunion et l'œil
-                L.polyline([REUNION_COORDS, data.currentPos], {
-                    color: '#94a3b8',
-                    weight: 1,
-                    dashArray: '3, 6',
-                    opacity: 0.6
-                }).addTo(cycloneLayer);
-
-                // Marqueur animé du cyclone
-                const cycloneIcon = L.divIcon({
-                    className: 'custom-cyclone-div',
-                    html: `
-                        <div class="cyclone-marker-container">
-                            <div class="cyclone-pulse"></div>
-                            <i class="fa-solid fa-hurricane text-3xl text-red-500 cyclone-icon-spin"></i>
-                        </div>
-                    `,
-                    iconSize: [48, 48],
-                    iconAnchor: [24, 24]
-                });
-
-                L.marker(data.currentPos, { icon: cycloneIcon })
-                    .addTo(cycloneLayer)
-                    .bindPopup(`
-                        <div class="font-sans space-y-1">
-                            <div class="font-bold text-sm text-rose-400">${data.name}</div>
-                            <div class="text-xs font-semibold">${data.classification}</div>
-                            <div class="text-xs text-slate-300">Pression : ${data.pressure} hPa</div>
-                            <div class="text-xs text-slate-300">Vents : ${data.wind} km/h (raf. ${data.gust})</div>
-                            <div class="text-xs text-slate-300">Distance 974 : <strong>${dist} km</strong></div>
-                        </div>
-                    `);
-
-                map.flyTo(data.currentPos, 6, { duration: 1.0 });
-            } else {
-                document.getElementById('kpi-coords').textContent = 'Aucune position';
-                document.getElementById('kpi-distance').textContent = '--';
-                document.getElementById('kpi-bearing').textContent = 'Cap : --';
-                map.flyTo(REUNION_COORDS, 7, { duration: 1.0 });
-            }
-
-            // Mise à jour de la chronologie
-            const tlContainer = document.getElementById('timeline-container');
-            if (data.timeline.length === 0) {
-                tlContainer.innerHTML = `
-                    <div class="flex flex-col items-center justify-center py-10 text-center text-slate-400">
-                        <i class="fa-solid fa-sun text-4xl text-emerald-400 mb-3 opacity-80"></i>
-                        <p class="text-sm font-medium text-slate-200">Aucun système actif</p>
-                        <p class="text-xs mt-1">Le bassin Sud-Ouest de l'océan Indien est actuellement calme dans cette simulation.</p>
-                    </div>
-                `;
-            } else {
-                tlContainer.innerHTML = data.timeline.map((item, i) => `
-                    <div class="p-3 rounded-xl border ${i === 0 ? 'bg-slate-800/80 border-sky-500/50' : 'bg-slate-950/60 border-slate-800'} transition">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-bold ${i === 0 ? 'text-sky-400' : 'text-slate-300'}">${item.step} • ${item.time}</span>
-                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-200">${item.wind}</span>
-                        </div>
-                        <div class="text-xs font-semibold text-white">${item.intensity}</div>
-                        <p class="text-[11px] text-slate-400 mt-1">${item.note}</p>
-                    </div>
-                `).join('');
-            }
-
-            // Met à jour l'alerte recommandée
-            updateAlertBanner(data.recommendedAlert);
-            document.getElementById('alert-select').value = data.recommendedAlert;
-        }
-
-        // ==========================================
-        // 4. BANDEAU D'ALERTE
-        // ==========================================
-        function updateAlertBanner(level) {
-            const cfg = ALERT_CONFIG[level];
-            const banner = document.getElementById('alert-banner');
-            banner.className = `border-b shadow-lg ${cfg.bg}`;
-            document.getElementById('alert-title').textContent = cfg.title;
-            document.getElementById('alert-badge').textContent = cfg.badge;
-            document.getElementById('alert-desc').textContent = cfg.desc;
-            document.getElementById('alert-icon').className = `fa-solid ${cfg.icon} text-xl`;
-        }
-
-        document.getElementById('alert-select').addEventListener('change', (e) => {
-            updateAlertBanner(e.target.value);
-        });
-
-        document.getElementById('scenario-select').addEventListener('change', (e) => {
-            renderScenario(e.target.value);
-        });
-
-        document.getElementById('btn-center-reunion').addEventListener('click', () => {
-            map.flyTo(REUNION_COORDS, 9, { duration: 0.9 });
-        });
-
-        document.getElementById('btn-center-cyclone').addEventListener('click', () => {
-            const data = SCENARIOS[currentScenarioKey];
-            if (data.active && data.currentPos) {
-                map.flyTo(data.currentPos, 7, { duration: 0.9 });
-            } else {
-                map.flyTo(REUNION_COORDS, 7, { duration: 0.9 });
-            }
-        });
-
-        // ==========================================
-        // 5. SYSTÈME D'ONGLETS
-        // ==========================================
-        const tabBtns = document.querySelectorAll('.tab-btn');
-        const tabContents = document.querySelectorAll('.tab-content');
-
-        tabBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.dataset.tab;
-                tabBtns.forEach(b => {
-                    b.classList.remove('border-sky-500', 'text-sky-400');
-                    b.classList.add('border-transparent', 'text-slate-400');
-                });
-                btn.classList.add('border-sky-500', 'text-sky-400');
-                btn.classList.remove('border-transparent', 'text-slate-400');
-
-                tabContents.forEach(c => c.classList.add('hidden'));
-                document.getElementById(`tab-${target}`).classList.remove('hidden');
-            });
-        });
-
-        // ==========================================
-        // 6. KIT DE PRÉPARATION (LOCALSTORAGE)
-        // ==========================================
-        const STORAGE_KEY = 'suivi_cyclonique_974_kit';
-        let checkedItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-
-        function renderKit() {
-            const listEl = document.getElementById('kit-list');
-            listEl.innerHTML = KIT_ITEMS.map(item => {
-                const isChecked = !!checkedItems[item.id];
-                return `
-                    <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition select-none ${isChecked ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-slate-950 border-slate-800 hover:border-slate-700'}">
-                        <input type="checkbox" data-id="${item.id}" ${isChecked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded text-emerald-500 bg-slate-800 border-slate-600 focus:ring-emerald-500 cursor-pointer">
-                        <div class="flex-1">
-                            <div class="text-sm font-medium ${isChecked ? 'line-through text-slate-400' : 'text-slate-100'}">${item.label}</div>
-                            <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-500">${item.category}</span>
-                        </div>
-                    </label>
-                `;
-            }).join('');
-
-            const total = KIT_ITEMS.length;
-            const done = KIT_ITEMS.filter(i => checkedItems[i.id]).length;
-            const pct = Math.round((done / total) * 100);
-
-            document.getElementById('kit-progress-text').textContent = `${pct}% (${done}/${total})`;
-            document.getElementById('kit-progress-bar').style.width = `${pct}%`;
-
-            listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-                cb.addEventListener('change', (e) => {
-                    checkedItems[e.target.dataset.id] = e.target.checked;
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedItems));
-                    renderKit();
-                });
-            });
-        }
-
-        document.getElementById('btn-reset-kit').addEventListener('click', () => {
-            checkedItems = {};
-            localStorage.removeItem(STORAGE_KEY);
-            renderKit();
-        });
-
-        // Initialisation au chargement
-        window.addEventListener('load', () => {
-            renderKit();
-            renderScenario('cyclone');
-            setTimeout(() => map.invalidateSize(), 200);
-        });
-    </script>
-</body>
-</html>
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cyclones Réunion</title>
+<meta name="claude:search" content="Tableau de bord de suivi des cyclones et de la météo à La Réunion : vigilance, cyclone en cours avec carte schématique de l’océan Indien, météo du jour et de demain par secteur, mer, crues, volcan et alertes de Maurice, Rodrigues et Mayotte. Comparable à une page de suivi cyclonique ou à un bulletin météo local.">
+<style>
+:root{--bg:#f4f6f8;--fg:#14202b;--card:#fff;--muted:#5b6b7a;--bd:#dde3e9;--ac:#0b6e99;--bannerbg:var(--bg);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--fg:#e8eef4;--card:#17222d;--muted:#9fb0bf;--bd:#26343f;--ac:#5cc3ee}}
+:root[data-theme="dark"]{--bg:#0f1720;--fg:#e8eef4;--card:#17222d;--muted:#9fb0bf;--bd:#26343f;--ac:#5cc3ee}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bannerbg);z-index:10}
+#banner{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;padding:12px 16px;display:none;font-weight:600}
+#banner small{display:block;font-weight:400;opacity:.92}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2em 0}
+h2{font-size:1.05rem;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0 0 12px}
+.big{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.links a{display:block;padding:10px 0;border-bottom:1px solid var(--bd);color:var(--ac);text-decoration:none}
+.links a:last-child{border:0}
+.ladder{display:grid;gap:6px}
+.step{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;border:1px solid var(--bd)}
+.step.on{outline:3px solid var(--ac)}
+.step b{display:block}.step span{color:var(--muted);font-size:.88rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button,.chip{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;cursor:pointer}
+button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+label.ck{display:flex;gap:10px;padding:6px 0;align-items:center}
+input[type=checkbox]{width:20px;height:20px}
+textarea{width:100%;min-height:96px;font:inherit;border:1px solid var(--bd);border-radius:10px;padding:8px;background:var(--bg);color:var(--fg)}
+.tel a{color:var(--ac);font-weight:600;text-decoration:none}
+.note{font-size:.82rem;color:var(--muted)}
+#map{width:100%;height:auto;background:var(--bg);border:1px solid var(--bd);border-radius:12px;display:block}
+.gl{stroke:var(--bd);stroke-width:.5}.gt{fill:var(--muted);font-size:8px}.ld{fill:var(--bd);stroke:var(--muted);stroke-width:.5}.ring{fill:none;stroke:var(--ac);stroke-width:.8;stroke-dasharray:3 3}.isl{fill:var(--fg)}.il{fill:var(--fg);font-size:8px}
+.frm{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}.frm input{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);min-width:0}
+.lg{display:flex;flex-wrap:wrap;gap:8px;font-size:.78rem;color:var(--muted);margin-top:6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.tb{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}.tb td{padding:6px 4px;border-bottom:1px solid var(--bd)}.tb td:last-child{text-align:right;font-weight:600}
+.wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.wx>div{border:1px solid var(--bd);border-radius:12px;padding:10px}.wx h3{margin:0 0 4px;font-size:.95rem}.wx p{margin:.35em 0;font-size:.92rem}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700;background:var(--bd)}.lv{display:grid;gap:6px;font-size:.9rem;margin:8px 0}.lv div{display:flex;gap:8px;align-items:flex-start}.lv .dot{margin-top:5px}
+.tb.tl td:last-child{text-align:left;font-weight:400}.tb.tl td:first-child{font-weight:700;vertical-align:top}
+</style></head><body>
+<div id="banner" role="alert"></div>
+<main>
+<h1>🌀 Cyclones · La Réunion</h1>
+<p class="sub">Suivi, vigilance et préparation. Source de référence : Météo-France La Réunion (CMRS).</p>
+
+<section class="card" id="status">
+<h2>Situation actuelle</h2>
+<div class="big"><span class="dot" id="sdot"></span><span id="stitle"></span></div>
+<p id="stext" style="margin:.5em 0 0"></p>
+<p class="note" id="sdate"></p>
+</section>
+
+<section class="card">
+<h2>☀️ Météo à La Réunion</h2>
+<p class="sub" style="margin:0 0 8px">Pas de vigilance météo particulière. Bulletin Météo-France du mardi 15 décembre, 06 h locale.</p>
+<div class="wx">
+<div><h3>Aujourd’hui · mardi 15</h3>
+<p>Soleil généreux ce matin, puis nuages sur les pentes vers 10 h. Averses surtout dans les hauts du Nord-Ouest (Petite-France, Dos-d’Âne), moins virulentes qu’hier. Le littoral reste ensoleillé, avec 1 ou 2 gouttes possibles de Boucan-Canot à Gillot.</p>
+<p>🌡️ 31 à 33 °C sur le littoral, un peu plus vers l’Étang-Salé.</p>
+<p>💨 Alizé de Sud-Est qui se renforce l’après-midi : rafales de 40 à 50 km/h sur les plages de l’Ouest (Pointe au Sel) et vers Champ-Borne.</p>
+<p>🌊 Mer peu agitée côté Ouest, agitée ailleurs. Houle liée à Bertrand : 1,5 à 2 m à Saint-Denis, un peu plus de 2 m de Sainte-Rose à la Pointe de la Table.</p></div>
+<div><h3>Demain · mercredi 16</h3>
+<p>Début de journée clément, puis nuages sur le relief et l’intérieur. Averses surtout sur le quart Nord-Ouest, entre Saint-Paul et Saint-Denis.</p>
+<p>🌡️ Fréquemment plus de 30 °C le long de l’océan.</p>
+<p>💨 Vent de Sud-Est, rafales de 40 à 50 km/h entre l’Étang-Salé et Saint-Joseph.</p>
+<p>🌊 Mer peu agitée à agitée, houle d’Est qui faiblit : 1,5 à 2 m.</p></div>
+</div>
+<p class="note" style="margin:8px 0 0">Source : Météo-France La Réunion, bulletin du 15/12/2026 à 06 h (heure locale). Une vigilance « Fortes chaleurs » existe depuis le 9 décembre ; aucune vigilance n’est en cours.</p>
+</section>
+
+<section class="card">
+<h2>📍 Météo par secteur</h2>
+<div class="chips" id="secChips"></div>
+<p class="note" id="secPl" style="margin:8px 0 4px"></p>
+<div class="wx"><div><h3>Aujourd’hui</h3><p id="secT"></p></div><div><h3>Demain</h3><p id="secD"></p></div></div>
+<p class="note" style="margin:8px 0 0">Source : bulletin Météo-France La Réunion du 15/12/2026, 06 h locale. Lecture par secteur : le bulletin ne donne pas de prévision ville par ville.</p>
+</section>
+
+<section class="card">
+<h2>🏖️ Mer et plages</h2>
+<div class="wx">
+<div><h3>Aujourd’hui</h3>
+<p>Mer peu agitée côté Ouest et dans la baie de Saint-Paul, agitée ailleurs.</p>
+<p>Houle liée à Bertrand : 1,5 à 2 m au déferlement à Saint-Denis, un peu plus de 2 m de Sainte-Rose à la Pointe de la Table (route des Laves).</p>
+<p>Alizé de Sud-Est : rafales de 40 à 50 km/h sur les plages de l’Ouest.</p></div>
+<div><h3>Demain</h3>
+<p>Mer peu agitée à agitée, houle d’Est de 1,5 à 2 m qui faiblit.</p>
+<p>Rafales de 40 à 50 km/h entre l’Étang-Salé et Saint-Joseph.</p>
+<p>Jeudi 17 : arrivée d’une houle de Sud inférieure à 2 m.</p></div>
+</div>
+<p class="note" style="margin:8px 0 0">Aucune vigilance vagues-submersion en cours. Source : Météo-France La Réunion, bulletin du 15/12/2026, 06 h locale.</p>
+</section>
+
+<section class="card">
+<h2>🌊 Vigilance crues</h2>
+<span class="pill">Niveau du jour non lisible</span>
+<p style="margin:.5em 0">Le site Vigicrues Réunion affiche son niveau de vigilance par script : je n’ai pas pu lire la valeur du jour ni l’état des 30 stations. Rien n’indique de crue dans les sources lues : Météo-France ne signale aucune vigilance, avec seulement des averses localisées sur les hauts du Nord-Ouest aujourd’hui et demain. Vérifiez le site avant de traverser un radier ou une ravine.</p>
+<div class="lv">
+<div><span class="dot" style="background:#2e9e5b"></span><span><b>Vert</b> : pas de risque de crue génératrice de débordements.</span></div>
+<div><span class="dot" style="background:#f5c400"></span><span><b>Jaune</b> : risque de débordements et de dommages localisés.</span></div>
+<div><span class="dot" style="background:#f08a00"></span><span><b>Orange</b> : débordements importants, impact sur la vie collective.</span></div>
+<div><span class="dot" style="background:#d62828"></span><span><b>Rouge</b> : crue majeure, menace directe et généralisée.</span></div>
+</div>
+<p style="margin:.4em 0"><b>Comment ça marche depuis le 2 novembre 2026 :</b> bulletins publiés deux fois par jour, à 10 h et 16 h, toute l’année, avec des prévisions pour les 24 h suivantes. La vigilance peut maintenant être déclenchée avant que les cours d’eau réagissent, grâce aux prévisions de pluie de Météo-France.</p>
+<p style="margin:.4em 0"><b>Secteurs regroupés :</b> ravines du nord (Butor, Patates à Durand, Chaudron), rivières du nord-est (Sainte-Suzanne, Saint-Jean, Roches), ravines et rivière du sud (d’Abord, Cabris, Blanche), ravines de l’ouest (Bernica, Saint-Gilles, Trois Bassins).</p>
+<p class="note" style="margin:0">Stations suivies : Nord 7 (Saint-Denis, Butor, Durand, Pluies, Sainte-Suzanne), Est 11 (Saint-Jean, Mât, Bras Panon, Roches, Marsouins), Sud 7 (Langevin, Remparts, d’Abord, Blanche, Cabris), Ouest 5 (Saint-Gilles, Bernica, Saint-Paul, Galets). Source : Vigicrues Réunion (DEAL Réunion), consulté le 15 décembre 2026.</p>
+</section>
+
+<section class="card">
+<h2>🌋 Piton de la Fournaise</h2>
+<span class="pill">Niveau d’alerte : Vigilance</span>
+<p style="margin:.5em 0">Pas d’éruption en cours, mais le volcan reste en pression. Le 13 décembre, l’observatoire a compté 7 séismes superficiels sous le sommet, 2 séismes profonds et 7 éboulements. Les stations lointaines mesurent un gonflement, et les composés soufrés augmentent légèrement au sommet. Le bilan de novembre parle d’une mise en pression qui se poursuit.</p>
+<p style="margin:.4em 0"><b>Repères 2026 :</b> éruptions les 18-20 janvier et le 13 février, alerte 2-2 du 12 mars au 5 mai, vigilance depuis le 7 mai (avec une alerte 1 du 24 au 26 octobre).</p>
+<p class="note" style="margin:0">Source : OVPF-IPGP, bulletin préliminaire du 13/12/2026 et bulletin mensuel de novembre 2026.</p>
+</section>
+
+<section class="card" id="sys">
+<h2>Système suivi : Bertrand</h2>
+<div class="big"><span class="dot" style="background:#f08a00"></span>Cyclone tropical · en affaiblissement</div>
+<p style="margin:.5em 0 0">Premier cyclone de la saison, baptisé le 3 décembre et devenu intense le 7. Après une longue dérive vers le sud-ouest, il s’est rapproché de Rodrigues (avertissement de classe 1 le 14 décembre) et descend maintenant vers le sud en s’affaiblissant, à environ 1 240 km à l’est de La Réunion. Météo-France prévoit une incurvation vers le sud-est dans la journée et un affaiblissement plus net. Aucune alerte à La Réunion : il ne s’y fait sentir que par une houle de 1,5 à 2 m sur les côtes nord et est.</p>
+<table class="tb">
+<tr><td>Avis</td><td>NR47/04 · 15/12/2026 01 h UTC</td></tr>
+<tr><td>Position (15/12, 00 h UTC)</td><td>19,0° S · 67,5° E</td></tr>
+<tr><td>Pression centrale estimée</td><td>970 hPa</td></tr>
+<tr><td>Vent moyen maxi (10 min)</td><td>70 nds (130 km/h)</td></tr>
+<tr><td>Vent soutenu maxi (1 min)</td><td>80 nds (150 km/h)</td></tr>
+<tr><td>Rafales maxi</td><td>100 nds (185 km/h)</td></tr>
+<tr><td>Indice de Dvorak</td><td>CI 4.5</td></tr>
+<tr><td>Déplacement (6 h)</td><td>Sud, 9 nds (17 km/h)</td></tr>
+<tr><td>Tendance</td><td>Affaiblissement</td></tr>
+</table>
+<p class="note" style="margin:0">Source : Mtotec.com (avis NR47/04 du 15/12/2026, consulté le 15 décembre à 04 h 21 UTC) ; Météo-France La Réunion (bulletin du 15/12, 06 h locale) ; presse mauricienne pour Rodrigues.</p>
+</section>
+
+<section class="card">
+<h2>🗺️ Carte du bassin</h2>
+<svg id="map" viewBox="0 0 560 350" role="img" aria-label="Carte schématique du sud-ouest de l’océan Indien"></svg>
+<div class="lg"><span><i style="background:#8a97a3"></i>Dépression</span><span><i style="background:#e0b400"></i>Tempête</span><span><i style="background:#f08a00"></i>Cyclone</span><span><i style="background:#d62828"></i>Intense</span><span><i style="background:#7b2cbf"></i>Très intense</span></div>
+<p id="minfo" style="margin:8px 0 0"></p>
+<p class="note">Carte schématique (anneaux à 300, 600 et 1 000 km de La Réunion), sans fond de carte en direct. Ajoutez la position lue dans le bulletin du CMRS (ex. 13.4 S / 52.1 E).</p>
+<div class="frm"><input id="fn" placeholder="Nom (ex. Agueda)"><input id="fk" type="number" inputmode="decimal" placeholder="Vent moyen (nœuds)"><input id="fa" type="number" step="any" inputmode="decimal" placeholder="Latitude (°S)"><input id="fo" type="number" step="any" inputmode="decimal" placeholder="Longitude (°E)"></div>
+<label class="ck"><input type="checkbox" id="ff"><span>Point de prévision (pas une position observée)</span></label>
+<div class="chips"><button class="pri" id="fadd">Ajouter le point</button><button id="fclr">Effacer mes points</button></div>
+</section>
+
+<section class="card">
+<h2>🌍 Alertes régionales</h2>
+<table class="tb tl">
+<tr><td>La Réunion</td><td>Aucune vigilance. Bertrand à environ 1 240 km à l’est.</td></tr>
+<tr><td>Rodrigues</td><td>Avertissement de cyclone de classe 1 en vigueur le 14 décembre (maintenu au bulletin de 16 h 10) et avertissement de fortes houles, houle d’Est d’environ 4 m, jusqu’au 16 décembre à 10 h. Bertrand passe à 400-450 km à l’est ce mardi matin : Météo-France n’attend pas d’impact notable de vent ni de pluie, mais Maurice évoquait des rafales jusqu’à 100 km/h si la trajectoire s’infléchissait vers l’ouest.</td></tr>
+<tr><td>Maurice</td><td>Aucun avertissement cyclonique relevé. Temps généralement beau, quelques averses à l’ouest, mer forte au-delà des récifs (houles d’environ 2,5 m), bulletin du 14 décembre.</td></tr>
+<tr><td>Mayotte</td><td>Aucune alerte cyclonique relevée dans mes sources ; Bertrand est à environ 2 500 km. Volcan sous-marin Fani Maoré : veille scientifique renforcée (REVOSIMA, bulletin du 13 décembre).</td></tr>
+</table>
+<p class="note" style="margin:0">Sources : Météo-France La Réunion, services météorologiques de Maurice (Vacoas) relayés par Defimedia et Le Mauricien, Journal de Mayotte. Le statut de Rodrigues peut avoir changé depuis.</p>
+</section>
+
+<section class="card">
+<h2>Échelle d’alerte à La Réunion</h2>
+<div class="ladder" id="ladder"></div>
+<p class="note" style="margin-top:8px">Touchez un niveau pour prévisualiser le bandeau d’alerte.</p>
+<div class="chips" id="sim" style="margin-top:6px"></div>
+</section>
+
+<section class="card">
+<h2>Saison 2026-2027</h2>
+<p style="margin:0 0 6px">El Niño installé : activité attendue <b>inférieure à la normale</b> dans le bassin (prévision CMRS, nov. 2026). Les Mascareignes restent exposées : Belal (2024) a frappé en contexte El Niño. Maurice annonce 5 à 7 tempêtes ou cyclones possibles.</p>
+<p class="note" style="margin:0">Déjà 3 systèmes au stade de tempête tropicale ou plus : <b>Agueda</b> (fin octobre), la tempête modérée n°2 (début novembre) et <b>Bertrand</b> (cyclone, décembre). Un système est baptisé à partir de 62 km/h de vent moyen (tempête tropicale). Saison : de novembre à avril.</p>
+</section>
+
+<section class="card">
+<h2>📜 Historique de la saison 2026-2027</h2>
+<table class="tb tl">
+<tr><td>Agueda</td><td>Formée le 20 octobre, plus de 3 semaines avant la date médiane (15 novembre). Tempête tropicale.</td></tr>
+<tr><td>Système n°02</td><td>3 au 11 novembre, du nord-est de Madagascar au canal du Mozambique. Reclassé a posteriori en tempête tropicale modérée (7 novembre).</td></tr>
+<tr><td>Système n°03</td><td>21 au 26 novembre, à l’est du bassin. Brièvement dépression tropicale (24 novembre).</td></tr>
+<tr><td>Bertrand</td><td>Nommé le 3 décembre. Cyclone tropical intense (7 décembre), pression la plus basse relevée : 936 hPa. Rétrogradé en cyclone tropical le 15 décembre, en affaiblissement.</td></tr>
+</table>
+<p class="note" style="margin:0">Source : Météo-France La Réunion (tendance mensuelle du 27 novembre, bulletins de décembre), Mtotec.com.</p>
+</section>
+
+<section class="card tel">
+<h2>📞 Numéros utiles</h2>
+<p style="margin:0">Samu <a href="tel:15">15</a> · Pompiers <a href="tel:18">18</a> · Police/Gendarmerie <a href="tel:17">17</a><br>
+Météo-France : prévisions <a href="tel:0892680000">08 92 68 00 00</a> · point cyclone <a href="tel:0897650101">08 97 65 01 01</a></p>
+<p class="note">Numéros relevés sur le site vigilance de Météo-France ; vérifiez-les sur meteofrance.re.</p>
+</section>
+
+<p class="note"><b>Sources :</b> Mtotec.com (avis cyclonique), Météo-France La Réunion / CMRS (vigilance, prévisions), Vigicrues Réunion (DEAL), OMM (prévisions saisonnières).</p>
+<p class="note">Cette page n’affiche pas de données en temps réel : les informations sont celles relevées le 15 décembre 2026. En cas de doute, la vigilance officielle de Météo-France prime toujours.</p>
+</main>
+
+<script>
+// ===== À METTRE À JOUR : niveau relevé sur vigilance.meteofrance.fr =====
+var STATUS={level:"none",updated:"15 décembre 2026",text:"Aucune vigilance cyclonique ni vigilance météo en cours à La Réunion. Le cyclone tropical Bertrand descend vers le sud en s’affaiblissant, à environ 1 240 km à l’est de l’île."};
+// ========================================================================
+var L={
+none:{n:"Pas de vigilance cyclonique",c:"#2e9e5b",t:"#fff",d:"Aucun phénomène cyclonique ne menace l’île.",b:null},
+jaune:{n:"Pré-alerte (jaune)",c:"#f5c400",t:"#222",d:"Un système évolue dans la zone et peut menacer l’île dans 24 à 72 h. Restez informé.",b:"Pré-alerte cyclonique : une menace est possible sous 24 à 72 h"},
+orange:{n:"Alerte orange",c:"#f08a00",t:"#222",d:"Danger dans les 24 heures. Préparez-vous : réserves, évacuation éventuelle.",b:"ALERTE ORANGE cyclonique : danger dans les 24 h"},
+rouge:{n:"Alerte rouge",c:"#d62828",t:"#fff",d:"Impact en cours ou imminent. Restez à l’abri, ne sortez pas.",b:"ALERTE ROUGE cyclonique : restez à l’abri"},
+violette:{n:"Alerte violette",c:"#7b2cbf",t:"#fff",d:"Cyclone majeur, vents de plus de 200 km/h. Danger imminent, confinement strict.",b:"ALERTE VIOLETTE : cyclone majeur, confinement strict"},
+sauvegarde:{n:"Phase de sauvegarde",c:"#555d66",t:"#fff",d:"La menace s’éloigne mais des dangers subsistent. Attendez la levée de l’alerte pour sortir.",b:"Phase de sauvegarde : attendez la levée de l’alerte"}
+};
+var ORDER=["none","jaune","orange","rouge","violette","sauvegarde"];
+var cur=STATUS.level;
+function $(i){return document.getElementById(i)}
+function render(lv){
+ var o=L[lv],b=$("banner"),r=document.documentElement;
+ if(o.b){b.style.display="block";b.style.background=o.c;b.style.color=o.t;
+  b.innerHTML="";var s=document.createElement("span");s.textContent="⚠️ "+o.b;b.appendChild(s);
+  var sm=document.createElement("small");sm.textContent=(lv===STATUS.level?"Relevé le "+STATUS.updated:"Prévisualisation (simulation)")+" · Détails sur vigilance.meteofrance.fr";b.appendChild(sm);
+  r.style.setProperty("--bannerbg",o.c);}
+ else{b.style.display="none";r.style.setProperty("--bannerbg","var(--bg)");}
+ $("sdot").style.background=o.c;$("stitle").textContent=o.n;
+ $("stext").textContent=lv===STATUS.level?STATUS.text+" "+o.d:o.d;
+ $("sdate").textContent=lv===STATUS.level?"Relevé le "+STATUS.updated:"Simulation : ce n’est pas la situation réelle.";
+ var ch=document.querySelectorAll(".step");for(var i=0;i<ch.length;i++)ch[i].classList.toggle("on",ch[i].dataset.l===lv);
+}
+var lad=$("ladder");
+ORDER.forEach(function(k){var o=L[k],d=document.createElement("div");d.className="step";d.dataset.l=k;d.style.cursor="pointer";
+ d.innerHTML='<span class="dot" style="background:'+o.c+';margin-top:6px"></span><div><b></b><span></span></div>';
+ d.querySelector("b").textContent=o.n;d.querySelector("span:last-child").textContent=o.d;
+ d.onclick=function(){cur=k;render(k)};lad.appendChild(d)});
+var rs=document.createElement("button");rs.textContent="Revenir à la situation relevée";rs.onclick=function(){cur=STATUS.level;render(cur)};$("sim").appendChild(rs);
+
+// ===== CARTE : système suivi (à mettre à jour depuis les bulletins CMRS) =====
+var TRACK=[{n:"Bertrand",lat:5.6,lon:87.9,kt:81,f:0},{n:"Bertrand",lat:5.2,lon:86.1,kt:59,f:0},{n:"Bertrand",lat:4.5,lon:83.5,kt:90,f:0},{n:"Bertrand",lat:5.1,lon:83.3,kt:100,f:0},{n:"Bertrand",lat:7.1,lon:80.2,kt:90,f:0},{n:"Bertrand",lat:15.3,lon:67.9,kt:90,f:0},{n:"Bertrand",lat:17.2,lon:67.5,kt:90,f:0},{n:"Bertrand",lat:19,lon:67.5,kt:70,f:0}]; // 04/12 10h, 05/12 10h (heure locale), 07/12 00h et 12h UTC, vers le 9/12 (stade intense, tracé simplifié), 14/12 04h et 16h (Maurice), 15/12 00h UTC
+// ============================================================================
+var K2="cyc-track",mine=[];
+try{mine=JSON.parse(localStorage.getItem(K2)||"[]")}catch(e){mine=[]}
+function px(o){return (o-34)*10}function py(a){return (a-1)*10}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+function cat(k){return k<34?["Dépression","#8a97a3"]:k<64?["Tempête tropicale","#e0b400"]:k<90?["Cyclone tropical","#f08a00"]:k<116?["Cyclone intense","#d62828"]:["Cyclone très intense","#7b2cbf"]}
+function km(a,b,c,d){var r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 12742*Math.asin(Math.sqrt(h))}
+function poly(a){return a.map(function(p){return px(p[0])+","+py(p[1])}).join(" ")}
+var MAD=[[49.3,12],[50.4,15.5],[49.5,17.5],[49.2,19.5],[48.4,22.5],[47,25],[45.2,25.6],[44,24.5],[43.5,22],[44.2,19.5],[44,17],[46.5,15.8],[47.5,14]];
+var AFR=[[34,1],[41.5,1],[40.9,2.3],[39.7,4],[39.3,8],[39.6,10.5],[40.5,11],[40.6,14],[40.3,15.8],[37.5,17.8],[35,19.8],[35.5,23],[33.5,25],[32.9,26.5],[34,26.5]];
+var ISL=[["La Réunion",55.5,21.1,3.5],["Maurice",57.55,20.2,2.5],["Rodrigues",63.4,19.7,2],["Mayotte",45.2,12.8,2],["Seychelles",55.5,4.7,2],["Diego Garcia",72.4,7.3,2]];
+function drawMap(){
+ var P=TRACK.concat(mine),s="",g,i;
+ for(g=40;g<=90;g+=10)s+='<line class="gl" x1="'+px(g)+'" y1="0" x2="'+px(g)+'" y2="350"/><text class="gt" x="'+(px(g)+2)+'" y="344">'+g+'°E</text>';
+ for(g=10;g<=30;g+=10)s+='<line class="gl" x1="0" y1="'+py(g)+'" x2="560" y2="'+py(g)+'"/><text class="gt" x="2" y="'+(py(g)-2)+'">'+g+'°S</text>';
+ s+='<polygon class="ld" points="'+poly(MAD)+'"/><polygon class="ld" points="'+poly(AFR)+'"/>';
+ [300,600,1000].forEach(function(r){var ry=r/111*10;s+='<ellipse class="ring" cx="'+px(55.5)+'" cy="'+py(21.1)+'" rx="'+(ry/.933).toFixed(1)+'" ry="'+ry.toFixed(1)+'"/><text class="gt" x="'+(px(55.5)+2)+'" y="'+(py(21.1)+ry+8).toFixed(1)+'">'+r+' km</text>'});
+ ISL.forEach(function(o){s+='<circle class="isl" cx="'+px(o[1])+'" cy="'+py(o[2])+'" r="'+o[3]+'"/>';if(o[0]==="La Réunion"||o[0]==="Maurice"||o[0]==="Mayotte")s+='<text class="il" x="'+(px(o[1])+5)+'" y="'+(py(o[2])+(o[0]==="Maurice"?-4:10))+'">'+o[0]+'</text>'});
+ var real=P.filter(function(p){return !p.f}),fc=P.filter(function(p){return p.f});
+ if(real.length>1)s+='<polyline fill="none" stroke="var(--fg)" stroke-width="1.5" points="'+poly(real.map(function(p){return [p.lon,p.lat]}))+'"/>';
+ var fl=(real.length?[real[real.length-1]]:[]).concat(fc);
+ if(fl.length>1)s+='<polyline fill="none" stroke="var(--fg)" stroke-width="1.5" stroke-dasharray="4 3" points="'+poly(fl.map(function(p){return [p.lon,p.lat]}))+'"/>';
+ P.forEach(function(p){s+='<circle cx="'+px(p.lon)+'" cy="'+py(p.lat)+'" r="'+(p.f?4:5.5)+'" fill="'+(p.f?"none":cat(p.kt)[1])+'" stroke="'+cat(p.kt)[1]+'" stroke-width="2"/>'});
+ if(real.length){var l=real[real.length-1];if(l.n)s+='<text class="il" x="'+(px(l.lon)+8)+'" y="'+(py(l.lat)-6)+'" font-weight="700">'+esc(l.n)+'</text>'}
+ $("map").innerHTML=s;
+ var m=$("minfo");
+ if(real.length){var q=real[real.length-1],c=cat(q.kt);m.textContent=(q.n||"Système")+" : "+c[0]+", "+q.kt+" nœuds, à "+Math.round(km(q.lat,q.lon,21.1,55.5)).toLocaleString("fr-FR")+" km de La Réunion."}
+ else m.textContent="Aucun système suivi pour l’instant.";
+}
+$("fadd").onclick=function(){
+ var a=parseFloat($("fa").value),o=parseFloat($("fo").value),k=parseFloat($("fk").value);
+ if(!(a>0&&a<40&&o>30&&o<90&&k>=0&&k<=200)){$("minfo").textContent="Vérifiez : latitude 0–40 °S, longitude 30–90 °E, vent 0–200 nœuds.";return}
+ mine.push({n:$("fn").value.slice(0,24),lat:a,lon:o,kt:k,f:$("ff").checked?1:0});
+ try{localStorage.setItem(K2,JSON.stringify(mine))}catch(e){}
+ $("fa").value=$("fo").value=$("fk").value="";drawMap()};
+$("fclr").onclick=function(){mine=[];try{localStorage.removeItem(K2)}catch(e){}drawMap()};
+// Secteurs (bulletin Météo-France du 15/12/2026, 06 h)
+var SECT={
+"Nord":["Saint-Denis, La Possession, Le Port, Sainte-Marie","Nuages sur les pentes dès 10 h, averses surtout dans les hauts du Nord-Ouest. Littoral bien ensoleillé, avec 1 ou 2 gouttes possibles de Boucan-Canot à Gillot. 31 à 33 °C. Houle de 1,5 à 2 m à Saint-Denis.","Début de journée clément, puis averses sur le quart Nord-Ouest entre Saint-Paul et Saint-Denis. Plus de 30 °C sur le littoral."],
+"Ouest":["Saint-Paul, Saint-Gilles, Saint-Leu, Trois-Bassins","Mer peu agitée, baie de Saint-Paul comprise. Littoral ensoleillé, rafales de 40 à 50 km/h sur les plages l’après-midi (Pointe au Sel). 31 à 33 °C.","Nuages sur le relief, averses surtout entre Saint-Paul et Saint-Denis. Littoral chaud, plus de 30 °C."],
+"Sud":["Saint-Pierre, Étang-Salé, Saint-Joseph, Saint-Philippe","Bel ensoleillement sur le littoral, un peu plus de 33 °C possible vers l’Étang-Salé. Mer agitée.","Rafales de 40 à 50 km/h entre l’Étang-Salé et Saint-Joseph. Nuages sur le relief dans la journée, plus de 30 °C sur le littoral."],
+"Est":["Saint-André, Saint-Benoît, Sainte-Rose, Bras-Panon","Quelques nuages sur le littoral au lever du jour (de Saint-André au Tremblet), puis éclaircies. Houle de plus de 2 m de Sainte-Rose à la Pointe de la Table. Rafales de 40 à 50 km/h vers Champ-Borne.","Nuages sur le relief et l’intérieur au fil de la journée, houle d’Est de 1,5 à 2 m, plus de 30 °C sur le littoral."],
+"Hauts et cirques":["Cilaos, Salazie, Mafate et hauts de l’île","Soleil sur les plus hauts sommets et dans les cirques jusqu’à la mi-journée, puis nuages qui envahissent l’intérieur.","Le relief et l’intérieur s’ennuagent au fil de la journée, averses surtout sur le quart Nord-Ouest."]
+};
+var act="Nord";
+function drawSec(){var c=$("secChips");c.innerHTML="";Object.keys(SECT).forEach(function(k){var b=document.createElement("button");b.textContent=k;if(k===act)b.className="pri";b.onclick=function(){act=k;drawSec()};c.appendChild(b)});var d=SECT[act];$("secPl").textContent=d[0];$("secT").textContent=d[1];$("secD").textContent=d[2]}
+drawSec();
+drawMap();
+render(cur);
+</script></body></html>
