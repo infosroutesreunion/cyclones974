@@ -3,965 +3,700 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Infos Routes Réunion (974) - Trafic en Temps Réel</title>
-
-  <!-- PWA & Mobile -->
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#082f49" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Routes 974" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-
+  <title>TV Gratuite & IPTV</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .pulse-dot {
-      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    body {
+      background: #0b0f19;
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.25); }
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .reunion-bar {
-      background: linear-gradient(90deg, #0ea5e9 0%, #0d9488 35%, #f59e0b 65%, #ef4444 100%);
+    .channel-card {
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .channel-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(30, 41, 59, 0.9);
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
     }
   </style>
 </head>
-<body class="bg-gradient-to-b from-sky-50/70 via-slate-50 to-emerald-50/30 text-slate-900 min-h-screen pb-24">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Toast de confirmation visuelle -->
-  <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
-    <div id="toastInner" class="bg-emerald-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-emerald-400/40 flex items-center gap-2 whitespace-nowrap">
-      <span>✅</span>
-      <span id="toastMessage">Signalement publié en direct !</span>
-    </div>
-  </div>
-
-  <!-- En-tête inspiré de La Réunion (sans bouton Signaler) -->
-  <header class="sticky top-0 z-40 shadow-lg bg-gradient-to-r from-sky-950 via-teal-950 to-emerald-950 text-white">
-    <div class="reunion-bar h-1.5 w-full"></div>
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <button type="button" onclick="toggleAdmin()" title="Accès Admin" class="bg-gradient-to-br from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-black text-lg px-3 py-1.5 rounded-xl tracking-tight cursor-pointer transition shadow-md">
-          974
-        </button>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg">
+          <i data-lucide="tv" class="w-5 h-5 text-white"></i>
+        </div>
         <div>
-          <h1 class="font-black text-base sm:text-xl leading-tight flex items-center gap-2 tracking-tight">
-            Infos Routes Réunion
-            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 px-2 py-0.5 rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 pulse-dot"></span>
-              DIRECT
-            </span>
-          </h1>
-          <p class="text-xs text-sky-200/90 font-medium">L'information routière partagée par les Réunionnais.</p>
+          <h1 class="text-lg font-bold tracking-tight leading-none">TV Gratuite <span class="text-sky-400">& IPTV</span></h1>
+          <p class="text-xs text-slate-400 mt-0.5">Directs officiels, TNT, Outre-Mer & Playlists M3U</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-1 max-w-md">
+        <div class="relative w-full">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" placeholder="Rechercher une chaîne ou catégorie..."
+            class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/70 text-sm focus:outline-none focus:border-sky-500" />
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="installAppBtn" type="button" onclick="installPwaApp()" class="hidden bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/40 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer backdrop-blur-sm">
-          📲 Installer
+        <button id="exportFavBtn" title="Exporter mes favoris en .m3u"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium transition">
+          <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+          Exporter M3U
         </button>
-        <span id="adminBadge" class="hidden bg-rose-600 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl tracking-wide shadow">ADMIN ACTIF</span>
+        <button id="openIptvBtn"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow-lg transition">
+          <i data-lucide="list-video" class="w-4 h-4"></i>
+          Bibliothèque IPTV
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 pt-6 space-y-8">
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-    <!-- Alerte erreur connexion Firebase éventuelle -->
-    <div id="configWarning" class="hidden bg-red-50 border-l-4 border-red-600 p-4 rounded-r-2xl shadow-sm">
-      <p class="font-bold text-red-900 text-sm">Problème de connexion Firestore</p>
-      <p id="configWarningText" class="text-xs text-red-800 mt-1">Vérifiez que Firestore Database est bien activé et que les règles sont publiées dans votre console Firebase.</p>
-    </div>
+    <!-- Player Column -->
+    <section class="lg:col-span-8 flex flex-col gap-4">
+      <div class="rounded-2xl overflow-hidden bg-black border border-slate-800 shadow-2xl relative">
+        <div class="relative aspect-video bg-slate-950 flex items-center justify-center">
+          <video id="videoPlayer" class="w-full h-full object-contain bg-black" controls playsinline></video>
 
-    <!-- Section 1 (Haut) : Fil des signalements en direct -->
-    <section>
-      <div class="space-y-3 mb-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center justify-between gap-3">
-            <h2 class="text-lg font-black text-sky-950 flex items-center gap-2">
-              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-100 text-base">🚨</span>
-              Signalements en direct
-              <span id="reportCount" class="bg-sky-950 text-amber-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full">0</span>
-            </h2>
-            <!-- Bouton discret desktop uniquement pour compenser le retrait en haut -->
-            <button onclick="openReportModal()" class="hidden sm:inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
-              <span>+</span> Signaler
+          <!-- Overlay Fallback / Placeholder -->
+          <div id="playerOverlay" class="absolute inset-0 bg-slate-950/92 flex flex-col items-center justify-center p-6 text-center z-10">
+            <div class="w-14 h-14 rounded-2xl bg-slate-800/90 flex items-center justify-center mb-3 border border-slate-700">
+              <i id="overlayIcon" data-lucide="play-circle" class="w-8 h-8 text-sky-400"></i>
+            </div>
+            <h2 id="overlayTitle" class="text-xl font-bold text-white">Sélectionnez une chaîne</h2>
+            <p id="overlayText" class="text-sm text-slate-400 max-w-md mt-2">
+              Choisissez une chaîne dans la liste ou chargez un pack IPTV depuis la bibliothèque M3U pour lancer la lecture.
+            </p>
+            <div id="overlayActions" class="mt-5 flex flex-wrap items-center justify-center gap-3"></div>
+          </div>
+
+          <!-- Live Badge -->
+          <div id="liveBadge" class="hidden absolute top-3 left-3 z-20 items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-600/90 text-white text-xs font-bold tracking-wide shadow">
+            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+            EN DIRECT
+          </div>
+        </div>
+
+        <!-- Current Channel Bar -->
+        <div class="p-4 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="currentLogo" class="w-11 h-11 rounded-xl bg-slate-800 flex items-center justify-center overflow-hidden shrink-0 border border-slate-700 text-xs font-bold text-sky-400">
+              TV
+            </div>
+            <div class="min-w-0">
+              <h3 id="currentTitle" class="font-semibold text-base truncate">Aucune chaîne sélectionnée</h3>
+              <p id="currentMeta" class="text-xs text-slate-400 truncate">Prêt à diffuser</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="favCurrentBtn" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium">
+              <i data-lucide="star" class="w-4 h-4"></i>
+              <span>Favori</span>
             </button>
+            <a id="externalCurrentBtn" href="#" target="_blank" rel="noopener noreferrer"
+              class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">
+              <i data-lucide="external-link" class="w-4 h-4"></i>
+              Direct officiel
+            </a>
           </div>
-
-          <!-- Filtres par secteur -->
-          <div class="flex flex-wrap gap-1.5" id="reportSectorFilters">
-            <button onclick="setReportFilter('Tous')" data-report-filter="Tous" class="report-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm">Tous</button>
-            <button onclick="setReportFilter('Nord')" data-report-filter="Nord" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Nord</button>
-            <button onclick="setReportFilter('Ouest')" data-report-filter="Ouest" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Ouest</button>
-            <button onclick="setReportFilter('Sud')" data-report-filter="Sud" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Sud</button>
-            <button onclick="setReportFilter('Est')" data-report-filter="Est" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Est</button>
-            <button onclick="setReportFilter('Cirques & Plaines')" data-report-filter="Cirques & Plaines" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Cirques & Plaines</button>
-          </div>
-        </div>
-
-        <!-- Filtre rapide par type d'événement -->
-        <div class="flex flex-wrap gap-1.5" id="reportTypeFilters">
-          <button onclick="setTypeFilter('Tous')" data-type-filter="Tous" class="type-filter-btn bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full cursor-pointer shadow-sm">Tous types</button>
-          <button onclick="setTypeFilter('Bouchon / Ralentissement')" data-type-filter="Bouchon / Ralentissement" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🚗 Bouchon</button>
-          <button onclick="setTypeFilter('Accident')" data-type-filter="Accident" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">💥 Accident</button>
-          <button onclick="setTypeFilter('Travaux / Route barrée')" data-type-filter="Travaux / Route barrée" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🚧 Travaux</button>
-          <button onclick="setTypeFilter('Éboulis / Chaussée dégradée')" data-type-filter="Éboulis / Chaussée dégradée" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🪨 Éboulis</button>
-          <button onclick="setTypeFilter('Radier submergé / Inondation')" data-type-filter="Radier submergé / Inondation" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🌊 Radier</button>
-          <button onclick="setTypeFilter('Véhicule en panne')" data-type-filter="Véhicule en panne" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🛠️ Panne</button>
-          <button onclick="setTypeFilter('Danger')" data-type-filter="Danger" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">⚠️ Danger</button>
-          <button onclick="setTypeFilter('Fortes pluies / Brouillard / Vents forts')" data-type-filter="Fortes pluies / Brouillard / Vents forts" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🌧️ Météo</button>
         </div>
       </div>
 
-      <div id="reportsList" class="space-y-3">
-        <div class="bg-white rounded-2xl p-8 text-center text-slate-500 text-sm border border-slate-200/80 shadow-sm">
-          Chargement des signalements en direct...
-        </div>
+      <!-- Categories & Source Filter -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="categoryTabs" class="flex flex-wrap gap-2"></div>
+        <select id="sourceFilter" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+          <option value="ALL">Toutes les sources</option>
+        </select>
       </div>
+
+      <!-- Channel Grid -->
+      <div id="channelGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
     </section>
 
-    <!-- Section 2 (Bas) : Travaux en cours classés par secteur (Lecture ponctuelle getDocs) -->
-    <section class="pt-2">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div class="flex items-center gap-3 flex-wrap">
-          <h2 class="text-lg font-black text-sky-950 flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-orange-100 text-base">🚧</span>
-            Travaux en cours
-            <span id="worksCount" class="bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+    <!-- Sidebar Quick Info & Favorites -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+      <div class="glass rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-sm flex items-center gap-2">
+            <i data-lucide="star" class="w-4 h-4 text-amber-400"></i>
+            Mes Favoris
           </h2>
-          <button onclick="refreshWorksManual()" title="Actualiser la liste des travaux" class="bg-white hover:bg-sky-50 text-sky-950 border border-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-sm cursor-pointer">
-            ↻
-          </button>
-          <button id="addWorkBtn" onclick="openWorkModal()" class="hidden bg-sky-950 hover:bg-sky-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow cursor-pointer">
-            + Ajouter un travail
-          </button>
+          <span id="favCount" class="text-xs text-slate-400">0</span>
         </div>
-
-        <!-- Filtres travaux par secteur -->
-        <div class="flex flex-wrap gap-1.5" id="workSectorFilters">
-          <button onclick="setWorkFilter('Tous')" data-work-filter="Tous" class="work-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm">Tous</button>
-          <button onclick="setWorkFilter('Nord')" data-work-filter="Nord" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Nord</button>
-          <button onclick="setWorkFilter('Ouest')" data-work-filter="Ouest" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Ouest</button>
-          <button onclick="setWorkFilter('Sud')" data-work-filter="Sud" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Sud</button>
-          <button onclick="setWorkFilter('Est')" data-work-filter="Est" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Est</button>
-          <button onclick="setWorkFilter('Cirques & Plaines')" data-work-filter="Cirques & Plaines" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Cirques & Plaines</button>
+        <div id="favoritesList" class="flex flex-col gap-2 max-h-64 overflow-y-auto scrollbar-thin pr-1">
+          <p class="text-xs text-slate-400">Cliquez sur l'étoile d'une chaîne pour l'ajouter ici.</p>
         </div>
       </div>
 
-      <div id="worksList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="bg-white rounded-2xl p-6 text-center text-slate-500 text-sm border border-slate-200/80 shadow-sm md:col-span-2">
-          Chargement des travaux par secteur...
-        </div>
+      <div class="glass rounded-2xl p-4">
+        <h2 class="font-semibold text-sm flex items-center gap-2 mb-3">
+          <i data-lucide="zap" class="w-4 h-4 text-sky-400"></i>
+          Packs IPTV en 1 clic
+        </h2>
+        <div id="quickPresets" class="flex flex-col gap-2"></div>
       </div>
-    </section>
-
+    </aside>
   </main>
 
-  <!-- Pied de page avec liens communautaires discrets -->
-  <footer class="max-w-5xl mx-auto px-4 pt-12 pb-6 text-center text-xs text-slate-500 space-y-2.5">
-    <div class="reunion-bar h-0.5 w-24 mx-auto rounded-full mb-3 opacity-80"></div>
-    <p class="font-semibold text-sky-950/80">Infos Routes Réunion (974)</p>
-    <p>L'information routière partagée par les Réunionnais.</p>
-
-    <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-      <a href="https://whatsapp.com/channel/0029VbAsHw43AzNIHKZB4l1s" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-900 font-semibold transition">
-        <span>💬</span> Chaîne WhatsApp
-      </a>
-      <span class="text-slate-300">•</span>
-      <a href="https://www.facebook.com/share/g/1BEtP8N7My/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sky-700 hover:text-sky-900 font-semibold transition">
-        <span>👥</span> Groupe Facebook
-      </a>
-    </div>
-
-    <div id="adminVisitsBox" class="hidden inline-flex items-center gap-2 bg-sky-950 text-amber-300 font-semibold px-3.5 py-1.5 rounded-xl border border-sky-800 shadow-sm mt-2">
-      <span>📊 Visites cumulées (Admin) :</span>
-      <span id="adminVisitsCount" class="font-extrabold text-white">—</span>
-    </div>
-  </footer>
-
-  <!-- Bouton flottant mobile -->
-  <button onclick="openReportModal()" class="sm:hidden fixed bottom-5 right-5 z-40 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-black px-5 py-3.5 rounded-full shadow-2xl flex items-center gap-2 border-2 border-sky-950">
-    <span class="text-lg">+</span> Signaler un incident
-  </button>
-
-  <!-- Modale : Nouveau Signalement -->
-  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-black text-sky-950">Publier un signalement</h3>
-        <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
+  <!-- IPTV Library Modal -->
+  <div id="iptvModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-700 shadow-2xl">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="list-video" class="w-5 h-5 text-sky-400"></i>
+          <h2 class="text-lg font-bold">Bibliothèque IPTV & Import M3U</h2>
+        </div>
+        <button id="closeIptvBtn" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
 
-      <form id="reportForm" onsubmit="submitReport(event)" class="space-y-4">
+      <div class="p-5 overflow-y-auto scrollbar-thin flex flex-col gap-6">
+        <!-- Presets -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Type d'événement</label>
-          <select id="repType" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
-            <option value="Bouchon / Ralentissement">🚗 Bouchon / Ralentissement</option>
-            <option value="Accident">💥 Accident</option>
-            <option value="Travaux / Route barrée">🚧 Travaux / Route barrée</option>
-            <option value="Éboulis / Chaussée dégradée">🪨 Éboulis / Chute de pierres</option>
-            <option value="Radier submergé / Inondation">🌊 Radier submergé / Inondation</option>
-            <option value="Véhicule en panne">🛠️ Véhicule en panne</option>
-            <option value="Danger">⚠️ Danger</option>
-            <option value="Fortes pluies / Brouillard / Vents forts">🌧️ Fortes pluies / Brouillard / Vents forts</option>
-          </select>
+          <h3 class="text-sm font-semibold text-sky-400 mb-2">1. Listes M3U publiques & légales (iptv-org)</h3>
+          <p class="text-xs text-slate-400 mb-3">Cliquez sur un pack pour charger automatiquement ses chaînes dans l'application (sauvegardées en local).</p>
+          <div id="modalPresets" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Secteur</label>
-            <select id="repSecteur" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="Nord">Nord</option>
-              <option value="Ouest">Ouest</option>
-              <option value="Sud">Sud</option>
-              <option value="Est">Est</option>
-              <option value="Cirques & Plaines">Cirques & Plaines</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Route / Commune</label>
-            <input id="repAxe" type="text" required maxlength="60" placeholder="Ex: RN1 La Possession" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <!-- Import URL -->
+        <div class="border-t border-slate-800 pt-4">
+          <h3 class="text-sm font-semibold text-emerald-400 mb-2">2. Importer une playlist par URL (.m3u / .m3u8)</h3>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="m3uNameInput" type="text" placeholder="Nom (ex: Ma liste)" class="sm:w-44 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-sky-500" />
+            <input id="m3uUrlInput" type="url" placeholder="https://.../playlist.m3u" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-sky-500" />
+            <button id="importUrlBtn" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shrink-0">Charger</button>
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Précisions (sens, voie bloquée...)</label>
-          <textarea id="repDesc" rows="3" required maxlength="280" placeholder="Ex: Voie de droite neutralisée juste avant la sortie Grande Chaloupe sens Nord -> Ouest." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+        <!-- Import File -->
+        <div class="border-t border-slate-800 pt-4">
+          <h3 class="text-sm font-semibold text-indigo-400 mb-2">3. Importer un fichier local (.m3u / .m3u8)</h3>
+          <input id="m3uFileInput" type="file" accept=".m3u,.m3u8,.txt"
+            class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-sky-400 hover:file:bg-slate-700 cursor-pointer" />
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Votre pseudo (optionnel)</label>
-          <input id="repAuteur" type="text" maxlength="30" placeholder="Ex: Fred 974" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <!-- Paste Text -->
+        <div class="border-t border-slate-800 pt-4">
+          <h3 class="text-sm font-semibold text-amber-400 mb-2">4. Coller du contenu M3U ou un lien .m3u8 direct</h3>
+          <textarea id="m3uPasteInput" rows="4" placeholder="#EXTM3U
+#EXTINF:-1 group-title="Perso",Ma Chaîne
+https://exemple.com/stream.m3u8"
+            class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono focus:outline-none focus:border-sky-500"></textarea>
+          <button id="importPasteBtn" class="mt-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold">Importer le texte</button>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeReportModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
-          <button type="submit" id="submitReportBtn" class="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl shadow cursor-pointer">Publier en direct</button>
+        <!-- Loaded Playlists Manager -->
+        <div class="border-t border-slate-800 pt-4">
+          <h3 class="text-sm font-semibold text-slate-200 mb-2">Playlists importées</h3>
+          <div id="loadedPlaylists" class="flex flex-col gap-2"></div>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
-  <!-- Modale : Ajouter ou modifier un travail (Admin uniquement) -->
-  <div id="workModal" class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="workModalTitle" class="text-lg font-black text-sky-950">Ajouter un chantier / travail</h3>
-        <button onclick="closeWorkModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
-      </div>
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-sm text-white shadow-xl"></div>
 
-      <form id="workForm" onsubmit="submitWork(event)" class="space-y-4">
-        <input type="hidden" id="workIdInput" />
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Secteur</label>
-            <select id="workSecteur" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="Nord">Nord</option>
-              <option value="Ouest">Ouest</option>
-              <option value="Sud">Sud</option>
-              <option value="Est">Est</option>
-              <option value="Cirques & Plaines">Cirques & Plaines</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Route / Commune</label>
-            <input id="workAxe" type="text" required maxlength="60" placeholder="Ex: RN1 Saint-Denis" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Période / Horaires affichés</label>
-          <input id="workPeriode" type="text" required maxlength="80" placeholder="Ex: Nuits du 17 au 20 déc. de 20h à 5h" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Fin prévue (disparition auto)</label>
-          <input id="workEndAt" type="datetime-local" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          <p class="text-[11px] text-slate-500 mt-1">Le chantier disparaît automatiquement pour les visiteurs une fois cette date/heure dépassée.</p>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Description des travaux</label>
-          <textarea id="workDesc" rows="3" required maxlength="260" placeholder="Ex: Réfection chaussée et basculement de circulation sur une voie." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeWorkModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
-          <button type="submit" id="submitWorkBtn" class="bg-sky-950 hover:bg-sky-900 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow cursor-pointer">Publier le chantier</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Firebase SDK & Logique de l'application -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, getDocs, query, orderBy, limit, serverTimestamp, increment
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    // =========================================================================
-    // RÉGLAGES GÉNÉRAUX, ANTI-SPAM & EXPIRATION AUTO
-    // =========================================================================
-    const CFG_REF = "821015";             // Clé de référence locale
-    const EXCLUDE_DEVICE_KEY = "irr_exclude_device"; // Exclusion dédiée de l'appareil
-    const SPAM_COOLDOWN_SEC = 120;        // Délai minimum entre 2 publications (120s = 2 min)
-    const AUTO_RESOLVE_VOTES = 3;         // Nombre de votes "Terminé" pour masquer un signalement
-    const REPORT_TTL_HOURS = {            // Expiration auto uniquement sur bouchons et accidents
-      "Bouchon / Ralentissement": 3,
-      "Accident": 2
-    };
-    const ALLOWED_REPORT_TYPES = [
-      "Bouchon / Ralentissement",
-      "Accident",
-      "Travaux / Route barrée",
-      "Éboulis / Chaussée dégradée",
-      "Radier submergé / Inondation",
-      "Véhicule en panne",
-      "Danger",
-      "Fortes pluies / Brouillard / Vents forts"
+  <script>
+    const BASE_CHANNELS = [
+      { id: 'reunion-1ere', name: 'Réunion La 1ère', category: 'Réunion & Outre-Mer', source: 'Officiel', url: 'https://la1ere.francetvinfo.fr/reunion/direct', type: 'external', desc: 'Direct officiel France Télévisions' },
+      { id: 'antenne-reunion', name: 'Antenne Réunion', category: 'Réunion & Outre-Mer', source: 'Officiel', url: 'https://www.antennereunion.fr/live', type: 'external', desc: 'Direct officiel Antenne Réunion' },
+      { id: 'france2', name: 'France 2', category: 'TNT Nationale', source: 'Officiel', url: 'https://www.france.tv/france-2/direct.html', type: 'external', desc: 'Direct officiel france.tv' },
+      { id: 'france3', name: 'France 3', category: 'TNT Nationale', source: 'Officiel', url: 'https://www.france.tv/france-3/direct.html', type: 'external', desc: 'Direct officiel france.tv' },
+      { id: 'france5', name: 'France 5', category: 'TNT Nationale', source: 'Officiel', url: 'https://www.france.tv/france-5/direct.html', type: 'external', desc: 'Direct officiel france.tv' },
+      { id: 'arte', name: 'ARTE', category: 'TNT Nationale', source: 'Officiel', url: 'https://www.arte.tv/fr/direct/', type: 'external', desc: 'Direct officiel arte.tv' },
+      { id: 'lcp', name: 'LCP - Assemblée', category: 'TNT Nationale', source: 'Officiel', url: 'https://lcp.fr/le-direct', type: 'external', desc: 'Direct officiel LCP' },
+      { id: 'france24', name: 'France 24', category: 'Info en Continu', source: 'Officiel', url: 'https://www.france24.com/fr/direct', type: 'external', desc: 'Information internationale en direct' },
+      { id: 'franceinfo', name: 'franceinfo:', category: 'Info en Continu', source: 'Officiel', url: 'https://www.francetvinfo.fr/en-direct/tv.html', type: 'external', desc: 'Info continue 24h/24' },
+      { id: 'bfmtv', name: 'BFM TV', category: 'Info en Continu', source: 'Officiel', url: 'https://www.bfmtv.com/en-direct/', type: 'external', desc: 'Info en continu' },
+      { id: 'cnews', name: 'CNEWS', category: 'Info en Continu', source: 'Officiel', url: 'https://www.cnews.fr/le-direct', type: 'external', desc: 'Info en continu' },
+      { id: 'pluto-tv', name: 'Pluto TV', category: 'Plateformes FAST', source: 'FAST', url: 'https://pluto.tv/fr/live-tv', type: 'external', desc: 'Chaînes gratuites financées par la pub' },
+      { id: 'rakuten-tv', name: 'Rakuten TV Free', category: 'Plateformes FAST', source: 'FAST', url: 'https://www.rakuten.tv/fr/gardens/free', type: 'external', desc: 'Films & chaînes gratuites' },
+      { id: 'molotov', name: 'Molotov TV', category: 'Plateformes FAST', source: 'FAST', url: 'https://app.molotov.tv/', type: 'external', desc: 'TNT et chaînes gratuites' }
     ];
-    // =========================================================================
 
-    const _k = ["AIzaSy", "ANfw_vN1dtzUlMcU4pbDxY3XE2R0Aiw00"].join("");
+    const IPTV_PRESETS = [
+      { id: 'preset-fr', name: 'France (fr.m3u)', url: 'https://iptv-org.github.io/iptv/countries/fr.m3u', desc: 'Chaînes publiques et gratuites de France' },
+      { id: 'preset-re', name: 'La Réunion (re.m3u)', url: 'https://iptv-org.github.io/iptv/countries/re.m3u', desc: 'Flux TV disponibles pour La Réunion' },
+      { id: 'preset-fra', name: 'Francophone (fra.m3u)', url: 'https://iptv-org.github.io/iptv/languages/fra.m3u', desc: 'Toutes les chaînes en langue française' },
+      { id: 'preset-news', name: 'Actualités (news.m3u)', url: 'https://iptv-org.github.io/iptv/categories/news.m3u', desc: 'Chaînes d’info du monde entier' },
+      { id: 'preset-ent', name: 'Divertissement', url: 'https://iptv-org.github.io/iptv/categories/entertainment.m3u', desc: 'Séries, divertissement & variété' },
+      { id: 'preset-doc', name: 'Documentaires', url: 'https://iptv-org.github.io/iptv/categories/documentary.m3u', desc: 'Science, histoire & découvertes' },
+      { id: 'preset-music', name: 'Musique', url: 'https://iptv-org.github.io/iptv/categories/music.m3u', desc: 'Clips et concerts en direct' }
+    ];
 
-    const firebaseConfig = {
-      apiKey: _k,
-      authDomain: "infos-routes-reunion.firebaseapp.com",
-      projectId: "infos-routes-reunion",
-      storageBucket: "infos-routes-reunion.firebasestorage.app",
-      messagingSenderId: "323157121074",
-      appId: "1:323157121074:web:87f916d2b93d68b79b442b"
-    };
+    let hls = null;
+    let currentChannel = null;
+    let selectedCategory = 'ALL';
+    let selectedSource = 'ALL';
+    let searchQuery = '';
 
-    let db = null;
-    let isAdmin = localStorage.getItem('irr_admin_mode') === 'true';
-    let currentReportFilter = 'Tous';
-    let currentTypeFilter = 'Tous';
-    let currentWorkFilter = 'Tous';
-    let allReports = [];
-    let allWorks = [];
-    let totalVisits = null;
-    let deferredPrompt = null;
-    let toastTimer = null;
+    let favorites = JSON.parse(localStorage.getItem('tv_favorites') || '[]');
+    let playlists = JSON.parse(localStorage.getItem('tv_playlists') || '[]');
 
-    function showToast(message, variant = 'success') {
-      const banner = document.getElementById('toastBanner');
-      const inner = document.getElementById('toastInner');
-      const textEl = document.getElementById('toastMessage');
-      if (!banner || !inner || !textEl) return;
+    const el = (id) => document.getElementById(id);
 
-      textEl.textContent = message;
-      inner.className = variant === 'error'
-        ? 'bg-rose-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-rose-400/40 flex items-center gap-2 whitespace-nowrap'
-        : 'bg-emerald-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-emerald-400/40 flex items-center gap-2 whitespace-nowrap';
-
-      banner.classList.remove('opacity-0', '-translate-y-2');
-      banner.classList.add('opacity-100', 'translate-y-0');
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.classList.remove('opacity-100', 'translate-y-0');
-        banner.classList.add('opacity-0', '-translate-y-2');
-      }, 3200);
+    function showToast(msg) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
     }
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
-      });
+    function saveState() {
+      localStorage.setItem('tv_favorites', JSON.stringify(favorites));
+      localStorage.setItem('tv_playlists', JSON.stringify(playlists));
     }
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const btn = document.getElementById('installAppBtn');
-      if (btn) btn.classList.remove('hidden');
-    });
-
-    window.installPwaApp = async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      const btn = document.getElementById('installAppBtn');
-      if (btn) btn.classList.add('hidden');
-    };
-
-    window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      const btn = document.getElementById('installAppBtn');
-      if (btn) btn.classList.add('hidden');
-    });
-
-    function updateVisitsUI() {
-      const box = document.getElementById('adminVisitsBox');
-      const countEl = document.getElementById('adminVisitsCount');
-      if (!box || !countEl) return;
-      if (isAdmin) {
-        box.classList.remove('hidden');
-        countEl.textContent = typeof totalVisits === 'number'
-          ? totalVisits.toLocaleString('fr-FR')
-          : '0';
-      } else {
-        box.classList.add('hidden');
-      }
+    function getAllChannels() {
+      const imported = playlists.flatMap(pl => pl.channels);
+      return [...BASE_CHANNELS, ...imported];
     }
 
-    function updateAdminUI() {
-      const badge = document.getElementById('adminBadge');
-      const addWorkBtn = document.getElementById('addWorkBtn');
+    function parseM3U(text, sourceName = 'M3U') {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const channels = [];
+      let pending = null;
 
-      if (isAdmin) {
-        badge.classList.remove('hidden');
-        addWorkBtn.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-        addWorkBtn.classList.add('hidden');
-      }
-      updateVisitsUI();
-      renderReports();
-      renderWorks();
-    }
-
-    window.toggleAdmin = () => {
-      if (isAdmin) {
-        isAdmin = false;
-        localStorage.removeItem('irr_admin_mode');
-        updateAdminUI();
-        return;
-      }
-      const code = prompt('Entrez le code secret Admin :');
-      if (code === null) return;
-      if (code.trim() === CFG_REF) {
-        isAdmin = true;
-        localStorage.setItem('irr_admin_mode', 'true');
-        updateAdminUI();
-      } else {
-        alert('Code Admin incorrect.');
-      }
-    };
-
-    function getTimestampMs(timestamp) {
-      if (!timestamp) return null;
-      if (typeof timestamp === 'number') return timestamp;
-      if (timestamp.toMillis) return timestamp.toMillis();
-      return null;
-    }
-
-    function isReportExpired(report) {
-      const ttlHours = REPORT_TTL_HOURS[report.type];
-      if (!ttlHours) return false;
-      const createdMs = getTimestampMs(report.createdAt);
-      if (!createdMs) return false;
-      return (Date.now() - createdMs) >= ttlHours * 3600000;
-    }
-
-    function timeAgo(timestamp) {
-      if (!timestamp) return "À l'instant";
-      const ms = getTimestampMs(timestamp) || Date.now();
-      const diff = Math.floor((Date.now() - ms) / 60000);
-      if (diff < 1) return "À l'instant";
-      if (diff < 60) return `Il y a ${diff} min`;
-      const hours = Math.floor(diff / 60);
-      if (hours < 24) return `Il y a ${hours} h`;
-      return `Il y a ${Math.floor(hours / 24)} j`;
-    }
-
-    function formatClockTime(timestamp) {
-      const ms = getTimestampMs(timestamp);
-      if (!ms) return '';
-      return new Date(ms).toLocaleTimeString('fr-FR', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    }
-
-    function getWorkEndMs(work) {
-      if (!work || !work.endAt) return null;
-      if (typeof work.endAt === 'number') return work.endAt;
-      if (typeof work.endAt === 'string') {
-        const parsed = Date.parse(work.endAt);
-        return Number.isNaN(parsed) ? null : parsed;
-      }
-      if (work.endAt.toMillis) return work.endAt.toMillis();
-      return null;
-    }
-
-    function isWorkExpired(work) {
-      const endMs = getWorkEndMs(work);
-      if (!endMs) return false;
-      return Date.now() >= endMs;
-    }
-
-    function formatEndDate(work) {
-      const endMs = getWorkEndMs(work);
-      if (!endMs) return '';
-      return new Date(endMs).toLocaleString('fr-FR', {
-        day: '2-digit',
-        month: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    }
-
-    function toDateTimeLocalValue(ms) {
-      if (!ms) return '';
-      const d = new Date(ms);
-      const pad = (n) => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
-    }
-
-    function getVotedMap() {
-      try {
-        return JSON.parse(localStorage.getItem('irr_voted_reports') || '{}');
-      } catch {
-        return {};
-      }
-    }
-
-    function setVoted(reportId, type) {
-      const map = getVotedMap();
-      map[reportId] = type;
-      localStorage.setItem('irr_voted_reports', JSON.stringify(map));
-    }
-
-    window.shareReport = async (reportId) => {
-      const rep = allReports.find(r => r.id === reportId);
-      if (!rep) return;
-      const appUrl = window.location.origin + window.location.pathname;
-      const text = `🚨 ${rep.type} — ${rep.secteur}\n📍 ${rep.axe}\n${rep.description}\n\nInfos Routes Réunion (974) : ${appUrl}`;
-
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: 'Infos Routes Réunion (974)',
-            text
-          });
-          return;
-        } catch {
-          return;
+      for (const line of lines) {
+        if (line.startsWith('#EXTINF:')) {
+          const logoMatch = line.match(/tvg-logo="([^"]+)"/i);
+          const groupMatch = line.match(/group-title="([^"]+)"/i);
+          const commaIdx = line.lastIndexOf(',');
+          const name = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : 'Chaîne IPTV';
+          pending = {
+            name: name || 'Chaîne IPTV',
+            logo: logoMatch ? logoMatch[1] : '',
+            category: groupMatch ? groupMatch[1] : 'IPTV',
+            source: sourceName,
+            type: 'hls'
+          };
+        } else if (!line.startsWith('#') && /^https?:\/\//i.test(line)) {
+          const ch = pending || {
+            name: 'Flux ' + (channels.length + 1),
+            logo: '',
+            category: 'IPTV',
+            source: sourceName,
+            type: 'hls'
+          };
+          ch.url = line;
+          ch.id = 'm3u_' + btoa(unescape(encodeURIComponent(line))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 18) + '_' + channels.length;
+          channels.push(ch);
+          pending = null;
         }
       }
-
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-    };
-
-    function renderReports() {
-      const list = document.getElementById('reportsList');
-      const votedMap = getVotedMap();
-      const allowedReports = allReports.filter(r => ALLOWED_REPORT_TYPES.includes(r.type));
-      const activeReports = isAdmin ? allowedReports : allowedReports.filter(r => !isReportExpired(r));
-
-      const filtered = activeReports.filter(r => {
-        const matchSector = currentReportFilter === 'Tous' || r.secteur === currentReportFilter;
-        const matchType = currentTypeFilter === 'Tous' || r.type === currentTypeFilter;
-        return matchSector && matchType;
-      });
-
-      document.getElementById('reportCount').textContent = filtered.length;
-
-      if (!filtered.length) {
-        list.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80 shadow-sm">
-            <p class="text-sky-950 font-bold text-sm">Aucun signalement actif pour ce filtre.</p>
-            <p class="text-slate-400 text-xs mt-1">La route semble dégagée ! Utilisez le bouton « + Signaler » si vous constatez un incident.</p>
-          </div>
-        `;
-        return;
-      }
-
-      list.innerHTML = filtered.map(rep => {
-        const userVote = votedMap[rep.id];
-        const resolveVotes = rep.resolveVotes || 0;
-        const expired = isReportExpired(rep);
-        const lastConfirmedLabel = formatClockTime(rep.lastConfirmedAt);
-
-        return `
-          <article class="bg-white rounded-2xl p-4 sm:p-5 border ${expired ? 'border-rose-300 opacity-75' : 'border-slate-200/80'} shadow-sm hover:shadow-md transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="bg-sky-950 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${escapeHtml(rep.type)}</span>
-                <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(rep.secteur)}</span>
-                <span class="font-extrabold text-sm text-sky-950">${escapeHtml(rep.axe)}</span>
-                ${expired && isAdmin ? `<span class="bg-rose-100 text-rose-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Expiré (masqué aux visiteurs)</span>` : ''}
-              </div>
-              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(rep.description)}</p>
-              <div class="text-xs text-slate-400 flex flex-wrap items-center gap-2 pt-0.5">
-                <span>Par <strong class="text-slate-600">${escapeHtml(rep.auteur || 'Automobiliste 974')}</strong></span>
-                <span>•</span>
-                <span>${timeAgo(rep.createdAt)}</span>
-                ${lastConfirmedLabel ? `<span>•</span><span class="text-emerald-700 font-semibold">Réactualisé à ${escapeHtml(lastConfirmedLabel)}</span>` : ''}
-              </div>
-            </div>
-
-            <div class="flex flex-wrap sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100">
-              <div class="flex items-center gap-2">
-                <button onclick="window.confirmReport('${rep.id}')" ${userVote ? 'disabled' : ''} class="${userVote === 'confirm' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'} disabled:opacity-75 border text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5">
-                  <span>👍 Toujours en cours</span>
-                  <span class="${userVote === 'confirm' ? 'bg-white text-emerald-700' : 'bg-emerald-600 text-white'} px-1.5 py-0.5 rounded-md text-[11px]">${rep.confirmations || 1}</span>
-                </button>
-                <button onclick="window.shareReport('${rep.id}')" title="Partager ce signalement" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold px-2.5 py-2 rounded-xl transition cursor-pointer">
-                  📤 Partager
-                </button>
-              </div>
-
-              ${isAdmin ? `
-                <button onclick="window.adminResolveReport('${rep.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm cursor-pointer">
-                  🗑️ Terminé (Admin)
-                </button>
-              ` : `
-                <button onclick="window.voteResolveReport('${rep.id}', ${resolveVotes})" ${userVote ? 'disabled' : ''} class="${userVote === 'resolve' ? 'text-slate-700 font-bold' : 'text-slate-500 hover:text-slate-800'} disabled:opacity-60 text-xs font-medium px-2 py-1 cursor-pointer">
-                  ✓ Terminé ? (${resolveVotes}/${AUTO_RESOLVE_VOTES})
-                </button>
-              `}
-            </div>
-          </article>
-        `;
-      }).join('');
+      return channels;
     }
 
-    function renderWorks() {
-      const list = document.getElementById('worksList');
-      const activeWorks = isAdmin ? allWorks : allWorks.filter(w => !isWorkExpired(w));
-      const filtered = currentWorkFilter === 'Tous'
-        ? activeWorks
-        : activeWorks.filter(w => w.secteur === currentWorkFilter);
-
-      document.getElementById('worksCount').textContent = filtered.length;
-
-      if (!filtered.length) {
-        list.innerHTML = `
-          <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 shadow-sm md:col-span-2">
-            <p class="text-sky-950 font-bold text-sm">Aucun chantier signalé dans ce secteur.</p>
-            <p class="text-slate-400 text-xs mt-1">${isAdmin ? 'Cliquez sur "+ Ajouter un travail" pour publier un chantier.' : 'Consultez les autres secteurs ou revenez vérifier avant votre départ.'}</p>
-          </div>
-        `;
-        return;
-      }
-
-      list.innerHTML = filtered.map(w => {
-        const expired = isWorkExpired(w);
-        const endLabel = formatEndDate(w);
-
-        return `
-          <article class="bg-white rounded-2xl p-4 border ${expired ? 'border-rose-300 opacity-75' : 'border-slate-200/80'} shadow-sm flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(w.secteur)}</span>
-                  <h3 class="font-extrabold text-sm text-sky-950">${escapeHtml(w.axe)}</h3>
-                  ${expired && isAdmin ? `<span class="bg-rose-100 text-rose-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Expiré (masqué aux visiteurs)</span>` : ''}
-                </div>
-                ${isAdmin ? `
-                  <div class="flex items-center gap-3">
-                    <button onclick="window.openWorkModal('${w.id}')" class="text-xs font-bold text-amber-700 hover:text-amber-900 cursor-pointer">
-                      ✏️ Modifier
-                    </button>
-                    <button onclick="window.deleteWork('${w.id}')" class="text-xs font-bold text-rose-600 hover:text-rose-800 cursor-pointer">
-                      🗑️ Supprimer
-                    </button>
-                  </div>
-                ` : ''}
-              </div>
-              <p class="text-xs font-semibold text-teal-800">🕒 ${escapeHtml(w.periode)}${endLabel ? ` • Fin : ${escapeHtml(endLabel)}` : ''}</p>
-              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(w.description)}</p>
-            </div>
-            <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-100">
-              Ajouté ${timeAgo(w.createdAt)}
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    async function loadWorks(notify = false) {
-      if (!db) return;
+    async function loadPlaylistFromUrl(name, url) {
+      showToast(`Chargement de "${name}"...`);
       try {
-        const qWorks = query(collection(db, "travaux"), orderBy("createdAt", "desc"), limit(20));
-        const snapshot = await getDocs(qWorks);
-        allWorks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderWorks();
-        if (notify) showToast("Liste des travaux actualisée.");
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const channels = parseM3U(text, name);
+        if (!channels.length) throw new Error('Aucun flux trouvé');
+        addOrUpdatePlaylist({ id: 'pl_' + Date.now(), name, url, channels });
+        showToast(`${channels.length} chaînes chargées depuis "${name}"`);
       } catch (err) {
-        document.getElementById('configWarningText').textContent = "Erreur Firestore : " + err.message;
-        document.getElementById('configWarning').classList.remove('hidden');
+        showToast(`Impossible de charger "${name}" (${err.message})`);
       }
     }
 
-    window.refreshWorksManual = () => loadWorks(true);
+    function addOrUpdatePlaylist(pl) {
+      const idx = playlists.findIndex(p => (pl.url && p.url === pl.url) || p.name === pl.name);
+      if (idx !== -1) playlists[idx] = pl;
+      else playlists.push(pl);
+      saveState();
+      renderAll();
+    }
 
-    setInterval(() => {
-      if (allReports.length) renderReports();
-      if (allWorks.some(w => getWorkEndMs(w) !== null)) renderWorks();
-    }, 30000);
-
-    window.setReportFilter = (secteur) => {
-      currentReportFilter = secteur;
-      document.querySelectorAll('.report-filter-btn').forEach(btn => {
-        btn.className = btn.dataset.reportFilter === secteur
-          ? 'report-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm'
-          : 'report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer';
-      });
-      renderReports();
-    };
-
-    window.setTypeFilter = (type) => {
-      currentTypeFilter = type;
-      document.querySelectorAll('.type-filter-btn').forEach(btn => {
-        btn.className = btn.dataset.typeFilter === type
-          ? 'type-filter-btn bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full cursor-pointer shadow-sm'
-          : 'type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer';
-      });
-      renderReports();
-    };
-
-    window.setWorkFilter = (secteur) => {
-      currentWorkFilter = secteur;
-      document.querySelectorAll('.work-filter-btn').forEach(btn => {
-        btn.className = btn.dataset.workFilter === secteur
-          ? 'work-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm'
-          : 'work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer';
-      });
-      renderWorks();
-    };
-
-    window.openReportModal = () => {
-      if (!isAdmin) {
-        const lastPost = Number(localStorage.getItem('irr_last_post_ts') || 0);
-        const elapsedSec = Math.floor((Date.now() - lastPost) / 1000);
-        if (elapsedSec < SPAM_COOLDOWN_SEC) {
-          const remaining = SPAM_COOLDOWN_SEC - elapsedSec;
-          alert(`Protection anti-spam : merci de patienter encore ${remaining} seconde(s) avant de publier un nouveau signalement.`);
-          return;
-        }
+    function removePlaylist(id) {
+      playlists = playlists.filter(p => p.id !== id);
+      if (selectedSource !== 'ALL' && !playlists.some(p => p.name === selectedSource)) {
+        selectedSource = 'ALL';
       }
-      document.getElementById('reportModal').classList.remove('hidden');
-    };
-    window.closeReportModal = () => document.getElementById('reportModal').classList.add('hidden');
+      saveState();
+      renderAll();
+      showToast('Playlist supprimée');
+    }
 
-    window.openWorkModal = (workId = null) => {
-      if (!isAdmin) return;
-      const form = document.getElementById('workForm');
-      const idInput = document.getElementById('workIdInput');
-      const titleEl = document.getElementById('workModalTitle');
-      const submitBtn = document.getElementById('submitWorkBtn');
+    function isFav(id) {
+      return favorites.some(f => f.id === id);
+    }
 
-      if (workId) {
-        const work = allWorks.find(w => w.id === workId);
-        if (!work) return;
-        idInput.value = work.id;
-        document.getElementById('workSecteur').value = work.secteur || 'Nord';
-        document.getElementById('workAxe').value = work.axe || '';
-        document.getElementById('workPeriode').value = work.periode || '';
-        document.getElementById('workEndAt').value = toDateTimeLocalValue(getWorkEndMs(work));
-        document.getElementById('workDesc').value = work.description || '';
-        titleEl.textContent = 'Modifier le chantier / travail';
-        submitBtn.textContent = 'Enregistrer les modifications';
+    function toggleFavorite(channel) {
+      if (isFav(channel.id)) {
+        favorites = favorites.filter(f => f.id !== channel.id);
+        showToast(`${channel.name} retiré des favoris`);
       } else {
-        form.reset();
-        idInput.value = '';
-        titleEl.textContent = 'Ajouter un chantier / travail';
-        submitBtn.textContent = 'Publier le chantier';
+        favorites.push(channel);
+        showToast(`${channel.name} ajouté aux favoris`);
       }
+      saveState();
+      renderFavorites();
+      renderChannels();
+      updateCurrentFavBtn();
+    }
 
-      document.getElementById('workModal').classList.remove('hidden');
-    };
-    window.closeWorkModal = () => {
-      document.getElementById('workModal').classList.add('hidden');
-      document.getElementById('workIdInput').value = '';
-    };
+    function updateCurrentFavBtn() {
+      const btn = el('favCurrentBtn');
+      if (!currentChannel) {
+        btn.classList.add('hidden');
+        return;
+      }
+      btn.classList.remove('hidden');
+      btn.classList.add('inline-flex');
+      const active = isFav(currentChannel.id);
+      btn.innerHTML = `<i data-lucide="star" class="w-4 h-4 ${active ? 'text-amber-400 fill-amber-400' : ''}"></i><span>${active ? 'Retirer' : 'Favori'}</span>`;
+      lucide.createIcons();
+    }
 
-    window.submitReport = async (e) => {
-      e.preventDefault();
+    function playChannel(channel) {
+      currentChannel = channel;
+      const video = el('videoPlayer');
+      const overlay = el('playerOverlay');
+      const overlayTitle = el('overlayTitle');
+      const overlayText = el('overlayText');
+      const overlayActions = el('overlayActions');
+      const liveBadge = el('liveBadge');
+      const extBtn = el('externalCurrentBtn');
 
-      const selectedType = document.getElementById('repType').value;
-      if (!ALLOWED_REPORT_TYPES.includes(selectedType)) {
-        alert("Ce type de signalement n'est pas autorisé sur l'application.");
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+
+      el('currentTitle').textContent = channel.name;
+      el('currentMeta').textContent = `${channel.category} • Source : ${channel.source}`;
+      el('currentLogo').innerHTML = channel.logo
+        ? `<img src="${channel.logo}" alt="" class="w-full h-full object-contain p-1 bg-white/95" onerror="this.parentElement.textContent='TV'">`
+        : 'TV';
+
+      updateCurrentFavBtn();
+
+      extBtn.href = channel.url;
+      extBtn.classList.remove('hidden');
+      extBtn.classList.add('inline-flex');
+
+      if (channel.type === 'external' || !/\.m3u8(\?|$)/i.test(channel.url)) {
+        liveBadge.classList.add('hidden');
+        overlay.classList.remove('hidden');
+        overlayTitle.textContent = channel.name;
+        overlayText.textContent = channel.desc || 'Cette chaîne se lit directement sur son lecteur officiel gratuit (protection CORS/DRM).';
+        overlayActions.innerHTML = `
+          <a href="${channel.url}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg transition">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            Ouvrir le direct officiel
+          </a>`;
+        lucide.createIcons();
         return;
       }
 
-      if (!isAdmin) {
-        const lastPost = Number(localStorage.getItem('irr_last_post_ts') || 0);
-        const elapsedSec = Math.floor((Date.now() - lastPost) / 1000);
-        if (elapsedSec < SPAM_COOLDOWN_SEC) {
-          alert(`Protection anti-spam : patientez encore ${SPAM_COOLDOWN_SEC - elapsedSec} seconde(s).`);
-          return;
-        }
-      }
+      // HLS playback
+      overlay.classList.add('hidden');
+      liveBadge.classList.remove('hidden');
+      liveBadge.classList.add('flex');
 
-      const btn = document.getElementById('submitReportBtn');
-      btn.disabled = true;
-      btn.textContent = 'Publication...';
-
-      const newReport = {
-        type: selectedType,
-        secteur: document.getElementById('repSecteur').value,
-        axe: document.getElementById('repAxe').value.trim(),
-        description: document.getElementById('repDesc').value.trim(),
-        auteur: document.getElementById('repAuteur').value.trim() || (isAdmin ? 'Admin 974' : 'Automobiliste 974'),
-        confirmations: 1,
-        resolveVotes: 0,
-        createdAt: serverTimestamp()
+      const showError = (msg) => {
+        liveBadge.classList.add('hidden');
+        overlay.classList.remove('hidden');
+        overlayTitle.textContent = 'Flux indisponible';
+        overlayText.textContent = msg;
+        overlayActions.innerHTML = `
+          <a href="${channel.url}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            Tester le lien direct
+          </a>`;
+        lucide.createIcons();
       };
 
-      try {
-        await addDoc(collection(db, "signalements"), newReport);
-        if (!isAdmin) {
-          localStorage.setItem('irr_last_post_ts', String(Date.now()));
-        }
-        document.getElementById('reportForm').reset();
-        window.closeReportModal();
-        showToast("Signalement publié en direct !");
-      } catch (err) {
-        alert("Erreur lors de l'envoi : " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Publier en direct';
+      if (Hls.isSupported()) {
+        hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+        hls.loadSource(channel.url);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          video.play().catch(() => {});
+        });
+        hls.on(Hls.Events.ERROR, (event, data) => {
+          if (data.fatal) {
+            showError('Ce flux IPTV ne répond pas ou bloque la lecture intégrée (CORS / géo-restriction).');
+          }
+        });
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = channel.url;
+        video.play().catch(() => {});
+      } else {
+        showError('Votre navigateur ne supporte pas la lecture HLS.');
       }
-    };
+    }
 
-    window.submitWork = async (e) => {
-      e.preventDefault();
-      if (!isAdmin) return;
+    function renderCategories() {
+      const all = getAllChannels();
+      const cats = ['ALL', ...new Set(all.map(c => c.category))];
+      const container = el('categoryTabs');
+      container.innerHTML = '';
 
-      const endInput = document.getElementById('workEndAt').value;
-      const endMs = Date.parse(endInput);
-      if (!endInput || Number.isNaN(endMs)) {
-        alert("Veuillez saisir une date et heure de fin valides.");
+      cats.slice(0, 12).forEach(cat => {
+        const btn = document.createElement('button');
+        const active = selectedCategory === cat;
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
+          active
+            ? 'bg-sky-600 border-sky-500 text-white'
+            : 'bg-slate-900 border-slate-700/80 text-slate-300 hover:border-slate-500'
+        }`;
+        btn.textContent = cat === 'ALL' ? 'Toutes' : cat;
+        btn.onclick = () => {
+          selectedCategory = cat;
+          renderCategories();
+          renderChannels();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSourceFilter() {
+      const select = el('sourceFilter');
+      const sources = ['ALL', 'Officiel', 'FAST', ...playlists.map(p => p.name)];
+      select.innerHTML = sources.map(s => `<option value="${s}" ${s === selectedSource ? 'selected' : ''}>${s === 'ALL' ? 'Toutes les sources' : s}</option>`).join('');
+    }
+
+    function renderChannels() {
+      const grid = el('channelGrid');
+      const q = searchQuery.toLowerCase();
+      const filtered = getAllChannels().filter(c => {
+        if (selectedCategory !== 'ALL' && c.category !== selectedCategory) return false;
+        if (selectedSource !== 'ALL' && c.source !== selectedSource) return false;
+        if (q && !c.name.toLowerCase().includes(q) && !c.category.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-slate-400 glass rounded-2xl">Aucune chaîne trouvée. Essayez d'importer une playlist IPTV.</div>`;
         return;
       }
 
-      const editingId = document.getElementById('workIdInput').value.trim();
-      const btn = document.getElementById('submitWorkBtn');
-      btn.disabled = true;
-      btn.textContent = editingId ? 'Mise à jour...' : 'Enregistrement...';
-
-      const workData = {
-        secteur: document.getElementById('workSecteur').value,
-        axe: document.getElementById('workAxe').value.trim(),
-        periode: document.getElementById('workPeriode').value.trim(),
-        endAt: endMs,
-        description: document.getElementById('workDesc').value.trim()
-      };
-
-      try {
-        if (editingId) {
-          await updateDoc(doc(db, "travaux", editingId), workData);
-          showToast("Chantier mis à jour.");
-        } else {
-          await addDoc(collection(db, "travaux"), {
-            ...workData,
-            createdAt: serverTimestamp()
-          });
-          showToast("Chantier ajouté.");
-        }
-        document.getElementById('workForm').reset();
-        document.getElementById('workIdInput').value = '';
-        window.closeWorkModal();
-        await loadWorks();
-      } catch (err) {
-        alert("Erreur lors de l'enregistrement du chantier : " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Publier le chantier';
-      }
-    };
-
-    window.deleteWork = async (id) => {
-      if (!isAdmin) return;
-      if (!confirm('Supprimer ce chantier de la liste ?')) return;
-      await deleteDoc(doc(db, "travaux", id));
-      showToast("Chantier supprimé.");
-      await loadWorks();
-    };
-
-    window.confirmReport = async (id) => {
-      const votedMap = getVotedMap();
-      if (votedMap[id]) return;
-      setVoted(id, 'confirm');
-      await updateDoc(doc(db, "signalements", id), {
-        confirmations: increment(1),
-        lastConfirmedAt: serverTimestamp()
+      grid.innerHTML = '';
+      filtered.slice(0, 120).forEach(ch => {
+        const card = document.createElement('div');
+        const active = currentChannel && currentChannel.id === ch.id;
+        card.className = `channel-card rounded-2xl p-3 bg-slate-900/90 border cursor-pointer flex flex-col justify-between gap-2 ${
+          active ? 'border-sky-500 ring-1 ring-sky-500/40' : 'border-slate-800'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center overflow-hidden shrink-0 border border-slate-700 text-[10px] font-bold text-sky-400">
+              ${ch.logo ? `<img src="${ch.logo}" alt="" class="w-full h-full object-contain p-1 bg-white/95" onerror="this.parentElement.textContent='TV'">` : 'TV'}
+            </div>
+            <button data-fav class="p-1 rounded-lg hover:bg-slate-800 text-slate-400">
+              <i data-lucide="star" class="w-4 h-4 ${isFav(ch.id) ? 'text-amber-400 fill-amber-400' : ''}"></i>
+            </button>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold truncate">${ch.name}</h3>
+            <p class="text-[11px] text-slate-400 truncate">${ch.category}</p>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-slate-500 pt-1 border-t border-slate-800/80">
+            <span class="truncate">${ch.source}</span>
+            <span class="${ch.type === 'hls' ? 'text-emerald-400' : 'text-sky-400'} font-semibold">${ch.type === 'hls' ? 'HLS' : 'DIRECT'}</span>
+          </div>`;
+        card.querySelector('[data-fav]').onclick = (e) => {
+          e.stopPropagation();
+          toggleFavorite(ch);
+        };
+        card.onclick = () => playChannel(ch);
+        grid.appendChild(card);
       });
-      showToast("Confirmation enregistrée.");
-    };
-
-    window.voteResolveReport = async (id, currentResolveVotes) => {
-      const votedMap = getVotedMap();
-      if (votedMap[id]) return;
-      setVoted(id, 'resolve');
-      const nextVotes = currentResolveVotes + 1;
-      if (nextVotes >= AUTO_RESOLVE_VOTES) {
-        await deleteDoc(doc(db, "signalements", id));
-        showToast("Signalement clôturé.");
-      } else {
-        await updateDoc(doc(db, "signalements", id), { resolveVotes: nextVotes });
-        showToast("Vote enregistré.");
-      }
-    };
-
-    window.adminResolveReport = async (id) => {
-      if (!isAdmin) return;
-      if (!confirm('Marquer cet événement comme terminé et le retirer immédiatement ?')) return;
-      await deleteDoc(doc(db, "signalements", id));
-      showToast("Signalement retiré.");
-    };
-
-    async function trackSessionVisit(firestoreDb) {
-      try {
-        if (isAdmin) return;
-        if (localStorage.getItem(EXCLUDE_DEVICE_KEY) === "true") return;
-        if (sessionStorage.getItem('irr_visit_counted') === '1') return;
-        sessionStorage.setItem('irr_visit_counted', '1');
-        await setDoc(doc(firestoreDb, "stats", "visites"), {
-          total: increment(1),
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-      } catch {
-        // Ignore silencieux si les règles bloquent l'écriture
-      }
+      lucide.createIcons();
     }
 
-    updateAdminUI();
-
-    try {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-
-      trackSessionVisit(db);
-      loadWorks();
-
-      onSnapshot(doc(db, "stats", "visites"), (snap) => {
-        totalVisits = snap.exists() && typeof snap.data().total === 'number'
-          ? snap.data().total
-          : 0;
-        updateVisitsUI();
-      }, () => {});
-
-      const qReports = query(collection(db, "signalements"), orderBy("createdAt", "desc"), limit(40));
-      onSnapshot(qReports, (snapshot) => {
-        allReports = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderReports();
-      }, (err) => {
-        document.getElementById('configWarningText').textContent = "Erreur Firestore : " + err.message;
-        document.getElementById('configWarning').classList.remove('hidden');
+    function renderFavorites() {
+      el('favCount').textContent = favorites.length;
+      const list = el('favoritesList');
+      if (!favorites.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400">Cliquez sur l'étoile d'une chaîne pour l'ajouter ici.</p>`;
+        return;
+      }
+      list.innerHTML = '';
+      favorites.forEach(ch => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-sky-500/50 cursor-pointer';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-xs font-semibold truncate">${ch.name}</p>
+            <p class="text-[10px] text-slate-400 truncate">${ch.category}</p>
+          </div>
+          <button data-remove class="p-1 text-slate-400 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`;
+        row.querySelector('[data-remove]').onclick = (e) => {
+          e.stopPropagation();
+          toggleFavorite(ch);
+        };
+        row.onclick = () => playChannel(ch);
+        list.appendChild(row);
       });
-    } catch (err) {
-      document.getElementById('configWarningText').textContent = "Erreur d'initialisation : " + err.message;
-      document.getElementById('configWarning').classList.remove('hidden');
+      lucide.createIcons();
     }
+
+    function renderPresets() {
+      const quick = el('quickPresets');
+      const modal = el('modalPresets');
+      quick.innerHTML = '';
+      modal.innerHTML = '';
+
+      IPTV_PRESETS.slice(0, 4).forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/50 transition flex items-center justify-between gap-2';
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-xs font-semibold truncate">${p.name}</p>
+            <p class="text-[10px] text-slate-400 truncate">${p.desc}</p>
+          </div>
+          <i data-lucide="download-cloud" class="w-4 h-4 text-sky-400 shrink-0"></i>`;
+        btn.onclick = () => loadPlaylistFromUrl(p.name, p.url);
+        quick.appendChild(btn);
+      });
+
+      IPTV_PRESETS.forEach(p => {
+        const card = document.createElement('button');
+        card.className = 'text-left p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-sky-500 transition flex items-center justify-between gap-3';
+        card.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-white truncate">${p.name}</p>
+            <p class="text-xs text-slate-400 truncate">${p.desc}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-sky-600/20 text-sky-400 text-xs font-semibold shrink-0">Charger</span>`;
+        card.onclick = () => loadPlaylistFromUrl(p.name, p.url);
+        modal.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function renderLoadedPlaylists() {
+      const container = el('loadedPlaylists');
+      if (!playlists.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400">Aucune playlist importée pour le moment.</p>`;
+        return;
+      }
+      container.innerHTML = '';
+      playlists.forEach(pl => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-xs font-semibold truncate">${pl.name}</p>
+            <p class="text-[10px] text-slate-400">${pl.channels.length} chaîne(s)</p>
+          </div>
+          <button data-del class="px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-400 text-xs font-medium">Supprimer</button>`;
+        row.querySelector('[data-del]').onclick = () => removePlaylist(pl.id);
+        container.appendChild(row);
+      });
+    }
+
+    function renderAll() {
+      renderCategories();
+      renderSourceFilter();
+      renderChannels();
+      renderFavorites();
+      renderPresets();
+      renderLoadedPlaylists();
+      updateCurrentFavBtn();
+    }
+
+    // Events
+    el('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderChannels();
+    });
+    el('sourceFilter').addEventListener('change', (e) => {
+      selectedSource = e.target.value;
+      renderChannels();
+    });
+    el('favCurrentBtn').addEventListener('click', () => {
+      if (currentChannel) toggleFavorite(currentChannel);
+    });
+    el('openIptvBtn').addEventListener('click', () => el('iptvModal').classList.remove('hidden'));
+    el('closeIptvBtn').addEventListener('click', () => el('iptvModal').classList.add('hidden'));
+    el('iptvModal').addEventListener('click', (e) => {
+      if (e.target === el('iptvModal')) el('iptvModal').classList.add('hidden');
+    });
+
+    el('importUrlBtn').addEventListener('click', () => {
+      const url = el('m3uUrlInput').value.trim();
+      const name = el('m3uNameInput').value.trim() || 'Liste M3U';
+      if (!url) return showToast('Entrez une URL M3U valide');
+      loadPlaylistFromUrl(name, url);
+      el('m3uUrlInput').value = '';
+    });
+
+    el('m3uFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const channels = parseM3U(text, file.name);
+      if (!channels.length) return showToast('Aucun flux trouvé dans ce fichier');
+      addOrUpdatePlaylist({ id: 'pl_' + Date.now(), name: file.name, channels });
+      showToast(`${channels.length} chaînes importées depuis ${file.name}`);
+      e.target.value = '';
+    });
+
+    el('importPasteBtn').addEventListener('click', () => {
+      const text = el('m3uPasteInput').value.trim();
+      if (!text) return showToast('Collez du contenu M3U ou un lien .m3u8');
+      const channels = parseM3U(text, 'Import manuel');
+      if (!channels.length) return showToast('Aucun flux valide détecté');
+      addOrUpdatePlaylist({ id: 'pl_' + Date.now(), name: 'Import manuel', channels });
+      showToast(`${channels.length} chaîne(s) ajoutée(s)`);
+      el('m3uPasteInput').value = '';
+    });
+
+    el('exportFavBtn').addEventListener('click', () => {
+      if (!favorites.length) return showToast('Aucun favori à exporter');
+      let content = '#EXTM3U\n';
+      favorites.forEach(f => {
+        content += `#EXTINF:-1 group-title="${f.category}"${f.logo ? ` tvg-logo="${f.logo}"` : ''},${f.name}\n${f.url}\n`;
+      });
+      const blob = new Blob([content], { type: 'audio/x-mpegurl' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mes-favoris-tv.m3u';
+      a.click();
+      showToast('Favoris exportés en mes-favoris-tv.m3u');
+    });
+
+    renderAll();
   </script>
 </body>
 </html>
